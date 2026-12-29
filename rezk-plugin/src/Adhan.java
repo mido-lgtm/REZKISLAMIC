@@ -133,6 +133,8 @@ public class Adhan extends CordovaPlugin {
       l.setOrientation(LinearLayout.VERTICAL); l.setGravity(Gravity.CENTER); l.setPadding(60, 60, 60, 60);
       l.setBackground(new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
           new int[]{Color.parseColor(o.optString("c1", "#0b1a3a")), Color.parseColor(o.optString("c2", "#1d3c6e"))}));
+      android.graphics.Bitmap bm = android.graphics.BitmapFactory.decodeFile(o.optString("img"));
+      if (bm != null) l.setBackground(new android.graphics.drawable.BitmapDrawable(getResources(), bm));
       for (String t : new String[]{"🕌", o.optString("title"), o.optString("text")}) {
         TextView v = new TextView(this);
         v.setText(t); v.setTextColor(Color.WHITE); v.setGravity(Gravity.CENTER); v.setTextSize(t.length() > 40 ? 20 : 34); v.setPadding(0, 24, 0, 24);
