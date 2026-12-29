@@ -9,7 +9,7 @@ pkg install -y git gh openjdk-17
 if ! gh auth status >/dev/null 2>&1; then
   gh auth login -h github.com -p https -w -s workflow
 else
-  :
+  gh auth refresh -h github.com -s workflow
 fi
 gh auth setup-git
 USER_NAME=$(gh api user -q .login)

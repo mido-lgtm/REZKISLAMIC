@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-<widget id="com.rezk.islamic" version="5.0.0" xmlns="http://www.w3.org/ns/widgets" xmlns:android="http://schemas.android.com/apk/res/android">
-  <name>REZKISLAMIC</name>
-  <author>MOHAMEDREZK</author>
+<widget id="com.rezk.islamic" version="6.0.0" xmlns="http://www.w3.org/ns/widgets" xmlns:android="http://schemas.android.com/apk/res/android">
+  <name>REZKISLAMIC PRO</name>
+  <author>MOHAMED REZK</author>
   <content src="index.html"/>
   <icon src="res/icon.png"/>
   <access origin="https://api.aladhan.com"/>
