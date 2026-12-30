@@ -125,9 +125,25 @@ public class Adhan extends CordovaPlugin {
         } else mp.setDataSource(this, RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION));
         float v = (float) o.optDouble("vol", 1);
         mp.setVolume(v, v);
-        mp.setOnCompletionListener(m -> end.run());
+        final String[] next = { o.optString("next") };
+        final Runnable done = new Runnable() {
+          @Override public void run() {
+            h.removeCallbacksAndMessages(null);
+            String a = next[0]; next[0] = "";
+            if (a.isEmpty() || mp == null) { end.run(); return; }
+            try {
+              mp.reset();
+              mp.setAudioAttributes(new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ALARM).build());
+              try (AssetFileDescriptor f = getAssets().openFd("www/" + a)) { mp.setDataSource(f.getFileDescriptor(), f.getStartOffset(), f.getLength()); }
+              mp.setVolume(v, v);
+              mp.prepare(); mp.start();
+              h.postDelayed(end, 420000);
+            } catch (Exception e) { end.run(); }
+          }
+        };
+        mp.setOnCompletionListener(m -> done.run());
         mp.prepare(); mp.start();
-        h.postDelayed(end, o.optBoolean("short") ? 20000 : 420000);
+        h.postDelayed(done, o.optBoolean("short") ? 20000 : 420000);
       } catch (Exception e) { android.util.Log.e("adhan", "play", e); end.run(); }
       return START_NOT_STICKY;
     }

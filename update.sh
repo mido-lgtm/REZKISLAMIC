@@ -1,6 +1,6 @@
 set -e
 cd "$(dirname "$0")"
 git add -A
-git diff --cached --quiet || git commit -m "REZKISLAMIC PRO 8.2.0"
+git diff --cached --quiet || git commit -m "REZKISLAMIC PRO 8.3.0"
 git push
 echo "OK: https://github.com/mido-lgtm/REZKISLAMIC/actions"
