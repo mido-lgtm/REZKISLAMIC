@@ -26,6 +26,8 @@ jobs:
         run: |
           sed -i "s#__OWNER__/REZKISLAMIC-releases#${GITHUB_REPOSITORY}#" www/index.html
           ! grep -q "__OWNER__" www/index.html
+      - name: Fetch adhkar recordings list
+        run: python3 fetch_hisn.py
       - name: Build release APK
         env:
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
