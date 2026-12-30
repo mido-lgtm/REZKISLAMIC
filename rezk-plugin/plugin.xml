@@ -15,7 +15,7 @@
   <uses-permission android:name="android.permission.WAKE_LOCK"/>
  </config-file>
  <config-file target="AndroidManifest.xml" parent="/manifest/application">
-  <receiver android:name="com.rezk.adhan.Adhan$Rx" android:exported="true"><intent-filter><action android:name="android.intent.action.BOOT_COMPLETED"/><action android:name="android.intent.action.MY_PACKAGE_REPLACED"/></intent-filter></receiver>
+  <receiver android:name="com.rezk.adhan.Adhan$Rx" android:exported="false"><intent-filter><action android:name="android.intent.action.BOOT_COMPLETED"/><action android:name="android.intent.action.MY_PACKAGE_REPLACED"/></intent-filter></receiver>
   <service android:name="com.rezk.adhan.Adhan$Play" android:exported="false" android:foregroundServiceType="mediaPlayback"/>
   <activity android:name="com.rezk.adhan.Adhan$Screen" android:exported="false" android:showWhenLocked="true" android:turnScreenOn="true" android:launchMode="singleTop" android:theme="@android:style/Theme.Material.NoActionBar.Fullscreen"/>
  </config-file>
