@@ -57,7 +57,7 @@ public class Adhan extends CordovaPlugin {
         long at = o.getLong("at");
         if (cancel) am.cancel(p);
         else if (at > System.currentTimeMillis()) {
-          try { am.setAlarmClock(new AlarmManager.AlarmClockInfo(at, p), p); }
+          try { if (o.optBoolean("quiet")) am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, p); else am.setAlarmClock(new AlarmManager.AlarmClockInfo(at, p), p); }
           catch (SecurityException e) { am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, p); }
         }
       }
@@ -75,10 +75,11 @@ public class Adhan extends CordovaPlugin {
 
   public static class Play extends Service {
     MediaPlayer mp;
+    android.speech.tts.TextToSpeech tts;
     final Handler h = new Handler(Looper.getMainLooper());
     final Runnable end = () -> { quiet(); stopForeground(STOP_FOREGROUND_DETACH); stopSelf(); };
     @Override public IBinder onBind(Intent i) { return null; }
-    void quiet() { h.removeCallbacksAndMessages(null); if (mp != null) { mp.release(); mp = null; } }
+    void quiet() { h.removeCallbacksAndMessages(null); if (mp != null) { mp.release(); mp = null; } if (tts != null) { tts.shutdown(); tts = null; } }
     @Override public void onDestroy() { quiet(); }
     @Override public int onStartCommand(Intent i, int flags, int id) {
       if (i == null || i.getStringExtra("j") == null) { quiet(); stopForeground(true); stopSelf(); return START_NOT_STICKY; }
@@ -97,11 +98,22 @@ public class Adhan extends CordovaPlugin {
         } else b = new Notification.Builder(this).setPriority(Notification.PRIORITY_MAX);
         Notification n = b.setSmallIcon(getApplicationInfo().icon).setContentTitle(o.optString("title")).setContentText(o.optString("text"))
             .setCategory(Notification.CATEGORY_ALARM).setVisibility(Notification.VISIBILITY_PUBLIC)
-            .setContentIntent(full).setFullScreenIntent(full, true)
+            .setContentIntent(full).setFullScreenIntent(o.optBoolean("quiet") ? null : full, !o.optBoolean("quiet"))
             .addAction(new Notification.Action.Builder(null, "إيقاف", stop).build()).build();
         if (Build.VERSION.SDK_INT >= 29) startForeground(7, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK);
         else startForeground(7, n);
-        try { startActivity(open); } catch (Exception ignored) { }
+        try { if (!o.optBoolean("quiet")) startActivity(open); } catch (Exception ignored) { }
+        final String say = o.optString("say");
+        if (!say.isEmpty()) {
+          tts = new android.speech.tts.TextToSpeech(this, status -> {
+            if (status != android.speech.tts.TextToSpeech.SUCCESS || tts == null) return;
+            tts.setLanguage(new java.util.Locale("ar"));
+            tts.setAudioAttributes(new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ALARM).build());
+            tts.speak(say, android.speech.tts.TextToSpeech.QUEUE_FLUSH, null, "a");
+          });
+          h.postDelayed(end, 30000);
+          return START_NOT_STICKY;
+        }
         String s = o.optString("sound");
         if (s.equals("-")) { h.postDelayed(end, 1000); return START_NOT_STICKY; }
         mp = new MediaPlayer();
