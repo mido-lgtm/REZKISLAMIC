@@ -409,3 +409,9 @@ show(null)})();
 <path d="M12 26L8 37l6 14h20l6-14-4-11z" fill="url(#lg${n})"/><path d="M12 26L8 37l6 14h20l6-14-4-11M18 26l-2 11 3 14M30 26l2 11-3 14M8 37h32" fill="none" stroke="url(#lm${n})" stroke-width="1.8" stroke-linejoin="round"/><path d="M24 31c4 5 4 8 0 11-4-3-4-6 0-11z" fill="#fffbe6"/>
 <path d="M11 51h26v4H11z" fill="url(#lm${n})"/><path d="M15 55h18l3 5H12z" fill="url(#lm${n})"/><path d="M22 60h4l-2 4z" fill="url(#lm${n})"/></svg>`;
 document.querySelectorAll("#tiles b,#sg b").forEach((b,n)=>{if(b.textContent=="🏮")b.innerHTML=lantern(n)})})();
+
+/* ===== أيقونة التقويم: التاريخ الهجري لليوم ===== */
+(()=>{const icons=[...document.querySelectorAll("#tiles b,#sg b")].filter(b=>b.textContent=="📅");
+const draw=()=>{const d=new Date();d.setHours(12,0,0,0);const get=o=>new Intl.DateTimeFormat("ar-EG-u-ca-islamic-umalqura-nu-latn",o).format(H(d)),day=parseInt(get({day:"numeric"}),10),month=get({month:"long"});
+icons.forEach(b=>b.innerHTML=`<svg class="hcal" viewBox="0 0 48 48" role="img" aria-label="${day} ${month}"><rect x="3" y="6" width="42" height="39" rx="8" fill="#fff6da"/><path d="M3 14a8 8 0 0 1 8-8h26a8 8 0 0 1 8 8v5H3z" fill="#c8931f"/><path d="M13 2v8M35 2v8" stroke="#ffe7a0" stroke-width="4" stroke-linecap="round"/><text x="24" y="17" text-anchor="middle" font-size="9" font-weight="bold" fill="#fff" textLength="${month.length>6?34:""}" lengthAdjust="spacingAndGlyphs">${month}</text><text x="24" y="39" text-anchor="middle" font-size="21" font-weight="bold" fill="#2a1138">${day}</text></svg>`)};
+draw();setInterval(draw,6e4)})();

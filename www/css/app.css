@@ -99,3 +99,9 @@ body{padding-top:calc(18px + env(safe-area-inset-top))}
 .lantern{display:block;margin:0 auto;height:1.25em;width:.94em;filter:drop-shadow(0 0 5px #ffb23899)}
 .lantern{height:1.55em;width:1.17em;margin:-.15em auto}#set #deco{padding-bottom:30px}#set #deco svg{max-height:90px}#set.show{min-height:calc(100vh - 190px)}
 #dial{margin-top:30px}#dial.ok #mark{fill:#4ee08a}
+#home header #me{width:46px;height:46px;border-radius:50%;object-fit:cover;flex:none;margin-inline-start:auto;margin-inline-end:6px;border:2px solid #e8c268;box-shadow:0 0 0 2px var(--bg),0 0 0 3px #e8c26877,0 0 10px #e8c26866}
+.hcal{display:block;margin:0 auto;width:1.3em;height:1.3em}
+#home header .mut{font-size:.64rem;white-space:nowrap}#home header h1{white-space:nowrap}
+#home header #me{margin-inline-end:18px;width:44px;height:44px}
+#home header #me{position:relative;left:12px;top:5px;width:42px;height:42px}
+#home header #me{left:8px;top:3px;width:40px;height:40px}#home header>img:first-child{width:36px;height:36px}#home header .mut{font-size:.6rem}#home header h1{font-size:1.15rem}
