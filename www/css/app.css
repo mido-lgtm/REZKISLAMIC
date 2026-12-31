@@ -12,7 +12,6 @@ h1{font-size:1.25rem;color:var(--brand)}.mut{color:var(--mut);font-size:.8rem}
 .hero div{font-size:.8rem}
 #np{font-weight:700}#home #np{font-size:1.25rem}#nt{font-weight:700;direction:ltr}#home #nt{font-size:2rem}#cd{font-weight:700;direction:ltr;color:var(--hot)}#home #cd{font-size:1.6rem}
 .hero button{margin:6px auto 0;padding:4px 12px;font-size:.8rem}.hero>button{margin-top:6px;padding:4px 12px}
-.hero #clock{position:absolute;top:10px;left:10px;width:58px;height:58px}
 .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:14px 0}
 .grid button{padding:12px 2px;font-size:.78rem}.grid b{display:block;font-size:1.8rem}
 #strip{display:flex;justify-content:space-between;background:var(--card);border-radius:16px;padding:10px 8px;font-size:.75rem;text-align:center}
@@ -50,6 +49,22 @@ body{padding:calc(22px + env(safe-area-inset-top)) 22px calc(28px + env(safe-are
 #frame{box-shadow:0 0 0 60px var(--bg)}
 #hijri{cursor:pointer;flex:1;text-align:center;font-size:.85rem}
 #home header{margin-bottom:8px}
-.clocktile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
+.clocktile{display:flex;flex-direction:column;align-items:center;justify-content:center}
 #imsk{position:fixed;inset:0;z-index:60;background:var(--bg);overflow:auto;padding:calc(20px + env(safe-area-inset-top)) 12px 30px;text-align:center}#imsk table{width:100%;font-size:.8rem}#imsk td,#imsk th{padding:5px 2px;border-bottom:1px solid var(--line)}
 #set .card.col>*:not(h3){display:none!important}#set .card>h3{cursor:pointer}#set .card>h3::after{content:" ▴"}#set .card.col>h3::after{content:" ▾"}#ram table{width:100%;font-size:.75rem;text-align:center}
+
+/* الرئيسية مضغوطة: كل العناصر تظهر على شاشة واحدة */
+body{padding-top:calc(18px + env(safe-area-inset-top))}
+#home header{margin-bottom:6px;line-height:1.35}#home header img{width:40px}
+#home .hero{display:grid;grid-template-columns:1fr 1fr;align-items:center;column-gap:10px;padding:8px 12px;border-radius:18px}
+#home #np{justify-self:end;font-size:1.2rem}#home #nt{justify-self:start;font-size:1.5rem}
+#home #cd{grid-column:1/-1;font-size:1.7rem;line-height:1.25}
+#home #nname{justify-self:end;font-size:.75rem}#home #wx{justify-self:start;font-size:.75rem}
+#home .hero>#say{position:absolute;top:50%;transform:translateY(-50%);left:8px;margin:0;padding:3px 8px;font-size:.68rem}
+#home #where{margin-top:4px;line-height:1.3}
+#home #strip{margin-top:6px!important;padding:5px 8px;line-height:1.35;border-radius:14px}#home #strip i{font-size:1.1rem}
+#home .grid{margin:8px 0 6px;gap:6px}
+#home .grid button{padding:8px 0;font-size:.7rem;white-space:nowrap;line-height:1.35;display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:12px}
+#home .grid b,#home .grid .clocktile>span:first-child{font-size:1.45rem!important;line-height:1.3}
+#home .tick{margin:6px 6px 0;padding:5px 24px}#home .tick p{font-size:.85rem;line-height:1.55}
+#home header .mut{font-size:.7rem}

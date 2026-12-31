@@ -200,7 +200,7 @@ async function openQuran(){go("quran");reciters();try{recs=(await api("reciters"
 const qb=el("button","",openQuran);qb.append(el("b","📖"),"القرآن");document.querySelector("#home .grid").prepend(qb);
 
 /* ===== الطقس ===== */
-const wx=el("div",""),say=el("button","🔊 قراءة الطقس");$("hero").append(wx,say);
+const wx=el("div",""),say=el("button","🔊 الطقس");say.id="say";wx.id="wx";$("hero").append(wx,say);
 const sky=c=>c==0?"صافٍ":c<4?"غائم جزئياً":c<50?"شبورة":c<70?"ممطر":c<80?"ثلوج":c<95?"أمطار متفرقة":"عواصف رعدية";
 let wtext="",wkey="",wat=0;
 async function weather(){const [n,a,b]=place(),k=a+","+b;if(k==wkey&&Date.now()-wat<18e5)return;wkey=k;wat=Date.now();try{const c=(await(await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${a}&longitude=${b}&current=temperature_2m,relative_humidity_2m,weather_code`)).json()).current,t=Math.round(c.temperature_2m);wx.textContent=`🌡️ ${t}° · ${sky(c.weather_code)}`;wtext=`الطقس في ${n}: ${sky(c.weather_code)}، درجة الحرارة ${t}، والرطوبة ${c.relative_humidity_2m} بالمئة`}catch(e){wkey="";wx.textContent="الطقس غير متاح";wtext=""}}
@@ -335,14 +335,7 @@ const hc=card();hc.append(el("h3","التاريخ الهجري"));pick(hc,"تع�
 $("set").append(el("p","الخصوصية: يُرسل موقعك إلى aladhan.com و open-meteo.com لحساب المواقيت وعرض الطقس فقط. لا إعلانات ولا حسابات."));
 showImsakiya=()=>{const o=el("div","");o.id="imsk";o.append(el("h3","إمساكية رمضان"),el("button","✕ إغلاق",()=>o.remove()));o.insertAdjacentHTML("beforeend",imsakiya());document.body.append(o)};
 })();
-{const b=el("button","",showImsakiya),ic=el("span","🌙");b.className="clocktile";ic.style.fontSize="2rem";b.append(ic,el("span","إمساكية رمضان"));grid.append(b)}
-
-/* ===== الساعة ===== */
-(()=>{const hand=(id,len,w,c)=>`<line id="${id}" x1="50" y1="56" x2="50" y2="${50-len}" stroke="${c}" stroke-width="${w}" stroke-linecap="round"/>`,
-marks=[...Array(12)].map((_,i)=>`<line x1="50" y1="8" x2="50" y2="${i%3?13:18}" stroke="#2b2233" stroke-width="${i%3?2:4}" transform="rotate(${i*30} 50 50)"/>`).join("");
-$("hero").insertAdjacentHTML("afterbegin",`<svg id="clock" viewBox="0 0 100 100" role="img" aria-label="الساعة الآن"><circle cx="50" cy="50" r="47" fill="#fffaf0" stroke="#e8c268" stroke-width="4"/>${marks}${hand("hh",22,3.6,"#2b2233")}${hand("hm",31,2.4,"#2b2233")}${hand("hs",34,1,"#c0392b")}<circle cx="50" cy="50" r="2.6" fill="#c0392b"/></svg>`);
-const run=()=>{const p={};new Intl.DateTimeFormat("en-GB",{hour:"2-digit",minute:"2-digit",second:"2-digit",hourCycle:"h23",timeZone:place()[3]}).formatToParts(Date.now()).forEach(x=>p[x.type]=+x.value);
-const turn=(id,deg)=>$(id).setAttribute("transform",`rotate(${deg} 50 50)`);turn("hh",(p.hour%12)*30+p.minute/2);turn("hm",p.minute*6+p.second/10);turn("hs",p.second*6)};run();setInterval(run,1000)})();
+{const b=el("button","",showImsakiya),ic=el("span","🌙");b.className="clocktile";ic.style.fontSize="2rem";b.append(ic,el("span","الإمساكية"));grid.append(b)}
 
 /* ===== التشغيل ===== */
 Object.keys(files).forEach(k=>get(k).catch(()=>{}));
