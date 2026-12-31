@@ -206,7 +206,7 @@ let wtext="",wkey="",wat=0;
 async function weather(){const [n,a,b]=place(),k=a+","+b;if(k==wkey&&Date.now()-wat<18e5)return;wkey=k;wat=Date.now();try{const c=(await(await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${a}&longitude=${b}&current=temperature_2m,relative_humidity_2m,weather_code`)).json()).current,t=Math.round(c.temperature_2m);wx.textContent=`🌡️ ${t}° · ${sky(c.weather_code)}`;wtext=`الطقس في ${n}: ${sky(c.weather_code)}، درجة الحرارة ${t}، والرطوبة ${c.relative_humidity_2m} بالمئة`}catch(e){wkey="";wx.textContent="الطقس غير متاح";wtext=""}}
 say.onclick=()=>{const text=wtext||"الطقس غير متاح الآن";if(window.TTS)TTS.speak({text,locale:"ar-EG",rate:1}).then?.(()=>{},()=>alertText(text));else if(window.speechSynthesis){const u=new SpeechSynthesisUtterance(text);u.lang="ar-EG";speechSynthesis.speak(u)}else alertText(text)};
 const alertText=t=>wx.textContent=t;
-weather();setInterval(weather,6e4);
+
 
 /* ===== خلفيات الأذان وسمات البرنامج ===== */
 const bgs=el("div","");bgs.className="card";bgs.append(el("h3","خلفية الأذان"));
@@ -261,7 +261,7 @@ const xb=el("div","");xb.className="card";$("set").append(xb);
 
 /* ===== مربع الأدعية المتحرك ===== */
 const tk=el("div","");tk.className="card tick";const tp=el("p","");tk.append(tp);document.querySelector("#home .grid").before(tk);
-const DU=[...A["أدعية القرآن"],...A["أدعية نبوية"]].map(x=>x[0]);let di=Math.random()*99|0;
+const DU=DU0;let di=Math.random()*99|0;
 const nextDua=()=>{const SD=DU.filter(x=>x.length<80);tp.textContent=SD[di++%SD.length];tp.style.animation="none";void tp.offsetWidth;tp.style.animation=""};tk.onclick=nextDua;nextDua();setInterval(nextDua,9000);
 
 /* ===== التسابيح والأدعية الصوتية ===== */
