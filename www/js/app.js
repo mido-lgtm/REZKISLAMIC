@@ -141,9 +141,22 @@ const ARROW=`<svg viewBox="0 0 200 200"><defs><linearGradient id="g1" x1="0" y1=
 <circle cx="100" cy="100" r="9" fill="#fff6dc" stroke="#b8860b" stroke-width="3"/><circle cx="100" cy="100" r="3" fill="#8a6212"/>
 <g><rect x="88" y="14" width="24" height="24" rx="2" fill="#111" stroke="#e8c268" stroke-width="1.5"/><path d="M88 21h24" stroke="#e8c268" stroke-width="3"/><rect x="102" y="27" width="6" height="11" fill="#e8c268"/></g></svg>`;
 const TICKS=`<svg class="ticks" viewBox="0 0 200 200">${[...Array(72)].map((_,i)=>`<line x1="100" y1="5" x2="100" y2="${i%9?10:15}" stroke="#e8c268" stroke-width="${i%9?.8:2}" opacity="${i%9?.55:1}" transform="rotate(${i*5} 100 100)"/>`).join("")}<circle cx="100" cy="100" r="80" fill="none" stroke="#e8c268" stroke-width=".8" opacity=".35"/></svg>`;
-$("dial").insertAdjacentHTML("afterbegin",TICKS);$("needle").innerHTML=ARROW;
-function needle(){const q=qibla();$("needle").style.transform=`rotate(${q-head}deg)`;$("dt").textContent="القبلة";$("qt").textContent=`🕋 القبلة على زاوية ${Math.round(q)}° من الشمال، اتبع السهم`}
-const turn=e=>{const v=e.webkitCompassHeading??(e.absolute&&e.alpha!=null?360-e.alpha:null);if(v!=null){head=v;needle()}};addEventListener("deviceorientationabsolute",turn);addEventListener("deviceorientation",turn);
+/* ===== القبلة ===== */
+// الانحراف المغناطيسي (شرقا) بالدرجات: البوصلة تقيس الشمال المغناطيسي والقبلة محسوبة من الشمال الحقيقي
+const DECL={"المنصورة":4.8,"القاهرة":4.7,"الإسكندرية":4.8,"طنطا":4.8,"أسيوط":4.4,"أسوان":4,"مكة المكرمة":3.5,"الرياض":3.4,"دبي":2.3};
+let sensed=false,roseA=0,arrowA=0,aligned=false;
+const unwrap=(prev,to)=>prev+((to-prev)%360+540)%360-180;
+$("dial").innerHTML=(()=>{let t="";for(let i=0;i<72;i++){const big=i%18==0,mid=i%9==0;t+=`<line x1="150" y1="14" x2="150" y2="${big?30:mid?26:21}" transform="rotate(${i*5} 150 150)" stroke="#e8c268" stroke-width="${big?3:mid?2:1}" opacity="${big||mid?1:.5}"/>`}
+const n=[["ش",0],["ق",90],["ج",180],["غ",270]].map(([x,d])=>`<g transform="rotate(${d} 150 150)"><text x="150" y="50" text-anchor="middle" font-size="17" font-weight="bold" fill="${d?"#f5e6bd":"#ff7b6b"}">${x}</text></g>`).join("");
+return`<svg viewBox="0 0 300 300" role="img" aria-label="اتجاه القبلة"><defs><linearGradient id="g1" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff0bd"/><stop offset="1" stop-color="#d9a62e"/></linearGradient><linearGradient id="g2" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#c8931f"/><stop offset="1" stop-color="#7d5a0e"/></linearGradient></defs>
+<circle id="ring" cx="150" cy="150" r="144" fill="var(--card)" stroke="#e8c268" stroke-width="4"/><circle cx="150" cy="150" r="136" fill="none" stroke="#e8c268" opacity=".35"/>
+<g id="rose">${t}${n}<g id="kaaba"><circle cx="150" cy="30" r="19" fill="#fff6da" stroke="#e8c268" stroke-width="2"/><path d="M139 23l11-5 11 5v15l-11 5-11-5z" fill="#141414"/><path d="M139 27l11 5 11-5v3l-11 5-11-5z" fill="#e8c268"/></g></g>
+<g id="arrow"><path d="M150 56L127 122L150 111z" fill="url(#g1)"/><path d="M150 56L173 122L150 111z" fill="url(#g2)"/><path d="M144 112h12l-2 92h-8z" fill="url(#g1)"/><path d="M146 200l-12 24 16-9 16 9-12-24z" fill="url(#g2)"/><circle cx="150" cy="150" r="17" fill="var(--card)" stroke="#e8c268" stroke-width="3"/><circle cx="150" cy="150" r="6" fill="#e8c268"/></g></svg>`})();
+function needle(){const q=qibla();roseA=unwrap(roseA,-head);arrowA=unwrap(arrowA,q-head);
+$("rose").style.transform=`rotate(${roseA}deg)`;$("arrow").style.transform=`rotate(${arrowA}deg)`;$("kaaba").setAttribute("transform",`rotate(${q} 150 150)`);
+const off=((q-head)%360+540)%360-180,ok=sensed&&Math.abs(off)<=3;if(ok&&!aligned)navigator.vibrate?.(80);aligned=ok;$("dial").classList.toggle("ok",ok);
+$("dt").textContent="القبلة";$("qt").innerHTML=`<b>${Math.round(q)}°</b><span>${ok?"✓ أنت الآن باتجاه القبلة":!sensed?"من الشمال، باتجاه عقارب الساعة":off>0?"لف يمين ↻":"لف شمال ↺"}</span>`}
+const turn=e=>{const v=e.webkitCompassHeading??(e.absolute&&e.alpha!=null?360-e.alpha:null);if(v!=null){sensed=true;head=(v+(DECL[place()[0]]??0))%360;if(cur=="dir")needle()}};addEventListener("deviceorientationabsolute",turn);addEventListener("deviceorientation",turn);
 let mo=new Date(new Date().getFullYear(),new Date().getMonth(),1,12);
 const hj=(d,o)=>new Intl.DateTimeFormat("ar-EG-u-ca-islamic-umalqura",o).format(H(d));
 const EV={"1/1":"رأس السنة الهجرية","10/1":"عيد الفطر","12/9":"يوم عرفة","12/10":"عيد الأضحى","9/1":"أول رمضان"};

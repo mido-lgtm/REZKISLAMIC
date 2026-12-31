@@ -91,3 +91,8 @@ body{padding-top:calc(18px + env(safe-area-inset-top))}
 #deco{margin-top:auto;padding-top:18px;text-align:center;color:#e8c268}#deco p{margin:8px 0;font-size:1.05rem}#deco svg{width:100%;max-width:420px;display:block;margin:auto;opacity:.75}#deco .nm{font-size:.75rem;letter-spacing:3px;opacity:.7}
 
 #set.show{min-height:calc(100vh - 170px)}#deco{padding-bottom:14px}#deco svg{max-width:280px;max-height:115px}
+
+#dial{width:min(300px,82vw);height:min(300px,82vw);border:0;background:none;box-shadow:none;margin:18px auto}#dial svg{width:100%;height:100%;overflow:visible;filter:drop-shadow(0 0 14px #e8c26855)}
+#rose,#arrow{transform-origin:150px 150px;transition:transform .25s ease-out}
+#dial.ok svg{filter:drop-shadow(0 0 22px #4ee08a)}#dial.ok #ring{stroke:#4ee08a}
+#qt b{display:block;font-size:2.6rem;color:#e8c268;line-height:1.3}#qt span{display:block}
