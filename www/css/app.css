@@ -1,0 +1,55 @@
+:root{--bg:#1b1022;--card:#291932;--ink:#f4eaf6;--mut:#b7a3bf;--brand:#c59ad6;--hot:#f2a267;--line:#402a4b}
+*{box-sizing:border-box;margin:0;font-family:Alexandria,Tahoma,sans-serif}
+body{background:var(--bg);color:var(--ink);padding:calc(14px + env(safe-area-inset-top)) 14px calc(20px + env(safe-area-inset-bottom));max-width:480px;margin:auto}
+button,select,input{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:14px;padding:11px;max-width:100%;min-width:0}
+select,input{width:100%;margin:4px 0 12px}button.on{background:var(--brand);color:var(--bg)}
+section{display:none}section.show{display:block}
+header{display:flex;align-items:center;gap:12px;margin-bottom:12px}header img{width:46px;border-radius:12px}
+h1{font-size:1.25rem;color:var(--brand)}.mut{color:var(--mut);font-size:.8rem}
+/* كارت الصلاة القادمة */
+.hero{position:relative;display:flex;flex-direction:column;justify-content:center;overflow:hidden;border:3px solid var(--hot);border-radius:20px;padding:10px 12px;text-align:center;color:#fff;background:linear-gradient(135deg,var(--h1c,#5b2a6e),var(--h2c,#35184a))}
+.hero>*{position:relative;margin-top:0;margin-bottom:0;padding-top:0;padding-bottom:0;line-height:1.35}
+.hero div{font-size:.8rem}
+#np{font-weight:700}#home #np{font-size:1.25rem}#nt{font-weight:700;direction:ltr}#home #nt{font-size:2rem}#cd{font-weight:700;direction:ltr;color:var(--hot)}#home #cd{font-size:1.6rem}
+.hero button{margin:6px auto 0;padding:4px 12px;font-size:.8rem}.hero>button{margin-top:6px;padding:4px 12px}
+.hero #clock{position:absolute;top:10px;left:10px;width:58px;height:58px}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:14px 0}
+.grid button{padding:12px 2px;font-size:.78rem}.grid b{display:block;font-size:1.8rem}
+#strip{display:flex;justify-content:space-between;background:var(--card);border-radius:16px;padding:10px 8px;font-size:.75rem;text-align:center}
+.pr{display:flex;justify-content:space-between;width:100%;margin-bottom:8px;padding:14px}.next{color:var(--hot);border-color:var(--hot)}
+.row{display:flex;gap:8px;margin:8px 0;flex-wrap:wrap}.row>*{flex:1}
+.dk{width:100%;text-align:right;margin-bottom:10px}.dk p{font-family:Amiri,serif;font-size:1.3rem;line-height:2}.done{opacity:.4}
+#bead{display:block;width:230px;height:230px;border-radius:50%;margin:18px auto;font-size:3.8rem;border:12px solid var(--line)}
+#dial{width:240px;height:240px;border-radius:50%;border:3px solid var(--line);margin:24px auto;position:relative;background:var(--card)}
+#needle{position:absolute;inset:0;text-align:center;font-size:2.4rem;padding-top:8px}
+#cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}#cal button{padding:6px 0;border-radius:10px}#cal small{display:block;color:var(--hot)}
+.over{position:fixed;inset:0;z-index:9;background:#2a1138;display:none;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:18px;padding:28px}
+#splash{display:flex}#splash img{width:150px;border-radius:34px}
+#where{display:flex;justify-content:space-between;align-items:center;margin-top:8px}
+#strip{gap:2px}#strip b{display:block}#strip i{display:block;font-style:normal;font-size:1.4rem}
+#needle{padding:0;transition:transform .2s}#needle svg{width:100%;height:100%}
+.card{background:var(--card);border-radius:18px;padding:14px;margin-bottom:12px}.card h3{color:var(--hot);margin-bottom:10px}
+.card label{display:block;margin:8px 0}.card input[type=checkbox]{width:22px;height:22px;float:left;margin:0}.card input[type=range]{width:100%}
+#tabs{display:flex;gap:4px;margin:10px 0}#tabs button{flex:1;padding:8px 0;font-size:.8rem}
+.pro{background:var(--hot);color:#2a1138;border-radius:8px;padding:1px 8px;font-size:.75rem;font-weight:700}
+#cats.tiles{display:grid;grid-template-columns:1fr 1fr}#cats.tiles button{padding:16px 8px;text-align:right}
+.mini{max-height:300px;overflow-y:auto;margin:4px 0 12px}.mini button{display:block;width:100%;text-align:right;font-size:.75rem;padding:7px 10px;margin-bottom:4px}.mini h4{color:var(--hot);font-size:.8rem;margin:8px 0 4px}
+.drop{border:1px solid var(--line);border-radius:14px;padding:6px;margin:4px 0 12px}.drop input{margin:0}.drop .mini{max-height:170px;margin:6px 0 0}.drop .mini button{padding:4px 8px;margin-bottom:2px;border-radius:8px}
+/* مربع الدعاء المتحرك */
+.tick{overflow:hidden;text-align:center;display:flex;align-items:center;justify-content:center;padding:8px 26px;margin:8px 6px;position:relative;border:2px solid var(--hot);outline:1px solid var(--hot);outline-offset:3px;border-radius:22px 6px;background:repeating-linear-gradient(45deg,transparent 0 10px,#ffffff0a 10px 11px),repeating-linear-gradient(-45deg,transparent 0 10px,#ffffff0a 10px 11px),var(--card)}
+.tick p{font-family:Amiri,serif;font-size:.92rem;line-height:1.7;animation:slide 9s ease both}
+@keyframes slide{0%{opacity:0;transform:translateX(-60px)}12%,88%{opacity:1;transform:none}100%{opacity:0;transform:translateX(60px)}}
+.tick:before,.tick:after{content:"۞";position:absolute;top:50%;transform:translateY(-50%);color:var(--hot);font-size:1rem}.tick:before{right:6px}.tick:after{left:6px}
+.hs button{display:block;width:100%;margin-bottom:6px;font-size:.85rem}.hs .dk p{font-size:1.1rem}
+/* الإطار الزخرفي */
+body{padding:calc(22px + env(safe-area-inset-top)) 22px calc(28px + env(safe-area-inset-bottom))}
+#frame{position:fixed;top:calc(6px + env(safe-area-inset-top));bottom:calc(6px + env(safe-area-inset-bottom));left:6px;right:6px;border:2px solid #e8c268;border-radius:24px;pointer-events:none;z-index:50}
+#frame::before{content:"";position:absolute;inset:4px;border:1px solid #e8c26880;border-radius:19px}
+#frame i{position:absolute;font-style:normal;font-size:20px;line-height:1;color:#e8c268;background:var(--bg);padding:1px}
+#frame i:nth-child(1){top:-3px;right:-3px}#frame i:nth-child(2){top:-3px;left:-3px}#frame i:nth-child(3){bottom:-3px;right:-3px}#frame i:nth-child(4){bottom:-3px;left:-3px}
+#frame{box-shadow:0 0 0 60px var(--bg)}
+#hijri{cursor:pointer;flex:1;text-align:center;font-size:.85rem}
+#home header{margin-bottom:8px}
+.clocktile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
+#imsk{position:fixed;inset:0;z-index:60;background:var(--bg);overflow:auto;padding:calc(20px + env(safe-area-inset-top)) 12px 30px;text-align:center}#imsk table{width:100%;font-size:.8rem}#imsk td,#imsk th{padding:5px 2px;border-bottom:1px solid var(--line)}
+#set .card.col>*:not(h3){display:none!important}#set .card>h3{cursor:pointer}#set .card>h3::after{content:" ▴"}#set .card.col>h3::after{content:" ▾"}#ram table{width:100%;font-size:.75rem;text-align:center}

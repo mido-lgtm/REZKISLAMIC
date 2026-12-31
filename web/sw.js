@@ -1,7 +1,7 @@
 // الشبكة أولا، ومن غير نت نرجع للنسخة المحفوظة
-const C = "rezk-web-1";
+const C = "rezk-web-2";
 self.addEventListener("install", e => {
-  e.waitUntil(caches.open(C).then(c => c.addAll(["./", "index.html", "manifest.webmanifest", "icon-192.png"])));
+  e.waitUntil(caches.open(C).then(c => c.addAll(["./", "index.html", "css/app.css", "js/data.js", "js/app.js", "manifest.webmanifest", "icon-192.png"])));
   self.skipWaiting();
 });
 self.addEventListener("activate", e => e.waitUntil(self.clients.claim()));
