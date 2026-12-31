@@ -130,6 +130,8 @@ const changed=()=>{shown="";last=Date.now();tick();schedule()};
 $("city").onchange=e=>{const v=e.target.value;if(v!="g"){ci=+v;save("city",ci);changed();return}const no=()=>{$("net").textContent="تعذر تحديد الموقع";cities()};navigator.geolocation?navigator.geolocation.getCurrentPosition(p=>{geo=[p.coords.latitude,p.coords.longitude];ci="g";save("geo",geo);save("city",ci);changed()},no):no()};
 $("method").onchange=e=>{save("method",e.target.value);changed()};
 $("upd").onclick=()=>check(true);
+// أيقونة التحديث: الموقع يعيد التحميل، والتطبيق يفحص وينزّل على طول
+const update=()=>REPO.startsWith("__")?location.reload():check(true);
 $("dst").value=load("dst",0);$("dst").onchange=()=>{save("dst",+$("dst").value);changed()};
 
 /* ===== القبلة والتقويم ===== */
@@ -150,8 +152,16 @@ $("dial").innerHTML=(()=>{let t="";for(let i=0;i<72;i++){const big=i%18==0,mid=i
 const n=[["ش",0],["ق",90],["ج",180],["غ",270]].map(([x,d])=>`<g transform="rotate(${d} 150 150)"><text x="150" y="50" text-anchor="middle" font-size="17" font-weight="bold" fill="${d?"#f5e6bd":"#ff7b6b"}">${x}</text></g>`).join("");
 return`<svg viewBox="0 0 300 300" role="img" aria-label="اتجاه القبلة"><defs><linearGradient id="g1" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff0bd"/><stop offset="1" stop-color="#d9a62e"/></linearGradient><linearGradient id="g2" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#c8931f"/><stop offset="1" stop-color="#7d5a0e"/></linearGradient></defs>
 <circle id="ring" cx="150" cy="150" r="144" fill="var(--card)" stroke="#e8c268" stroke-width="4"/><circle cx="150" cy="150" r="136" fill="none" stroke="#e8c268" opacity=".35"/>
-<g id="rose">${t}${n}<g id="kaaba"><circle cx="150" cy="30" r="19" fill="#fff6da" stroke="#e8c268" stroke-width="2"/><path d="M139 23l11-5 11 5v15l-11 5-11-5z" fill="#141414"/><path d="M139 27l11 5 11-5v3l-11 5-11-5z" fill="#e8c268"/></g></g>
-<g id="arrow"><path d="M150 56L127 122L150 111z" fill="url(#g1)"/><path d="M150 56L173 122L150 111z" fill="url(#g2)"/><path d="M144 112h12l-2 92h-8z" fill="url(#g1)"/><path d="M146 200l-12 24 16-9 16 9-12-24z" fill="url(#g2)"/><circle cx="150" cy="150" r="17" fill="var(--card)" stroke="#e8c268" stroke-width="3"/><circle cx="150" cy="150" r="6" fill="#e8c268"/></g></svg>`})();
+<g opacity=".16" fill="none" stroke="#e8c268" stroke-width="1.5"><path d="M88 88h124v124H88z"/><path d="M88 88h124v124H88z" transform="rotate(45 150 150)"/><circle cx="150" cy="150" r="62"/><circle cx="150" cy="150" r="88"/></g>
+<g id="rose">${t}${n}<g id="kaaba"><circle cx="150" cy="30" r="21" fill="#fff6da" stroke="#e8c268" stroke-width="2.5"/><path d="M137 24l13-6 13 6-13 5z" fill="#3a3a3a"/><path d="M137 24l13 5v15l-13-6z" fill="#111"/><path d="M163 24l-13 5v15l13-6z" fill="#262626"/><path d="M137 28l13 5 13-5v3.500l-13 5-13-5z" fill="#f0c14b"/><path d="M153 41v-7l5-2v7z" fill="#f0c14b"/></g></g>
+<g id="arrow" stroke-linejoin="round">
+<path d="M150 54L129 104L150 94z" fill="url(#g1)"/><path d="M150 54L171 104L150 94z" fill="url(#g2)"/>
+<path d="M150 94L143 150H150z" fill="url(#g1)"/><path d="M150 94L157 150H150z" fill="url(#g2)"/>
+<path d="M150 54L171 104L150 94L129 104z" fill="none" stroke="#fff3c4" stroke-width="1"/>
+<path d="M146 150h8l-2 62h-4z" fill="url(#g2)"/>
+<path d="M133 214a17 17 0 0 0 34 0a19 19 0 0 1-34 0z" fill="url(#g1)"/><circle cx="150" cy="214" r="4" fill="url(#g1)"/>
+<circle cx="150" cy="150" r="19" fill="var(--card)" stroke="url(#g1)" stroke-width="4"/><path d="M150 138l3.500 8.500 8.500 3.500-8.500 3.500-3.500 8.500-3.500-8.500-8.500-3.500 8.500-3.500z" fill="#ffe7a0"/></g>
+<path id="mark" d="M150 16L139 -6h22z" fill="#ffe7a0" stroke="#8a641a" stroke-width="1.5"/></svg>`})();
 function needle(){const q=qibla();roseA=unwrap(roseA,-head);arrowA=unwrap(arrowA,q-head);
 $("rose").style.transform=`rotate(${roseA}deg)`;$("arrow").style.transform=`rotate(${arrowA}deg)`;$("kaaba").setAttribute("transform",`rotate(${q} 150 150)`);
 const off=((q-head)%360+540)%360-180,ok=sensed&&Math.abs(off)<=3;if(ok&&!aligned)navigator.vibrate?.(80);aligned=ok;$("dial").classList.toggle("ok",ok);
@@ -195,8 +205,8 @@ fetch("https://api.github.com/repos/Kiwifu/adhan-mp3/contents").then(r=>r.json()
 
 /* ===== التحديثات ===== */
 const newer=(a,b)=>a.localeCompare(b,undefined,{numeric:true})>0;
-async function check(manual){$("ver").textContent="الإصدار "+VER;try{const r=await fetch(`https://api.github.com/repos/${REPO}/releases/latest`);if(!r.ok)throw 0;const j=await r.json(),v=String(j.tag_name).replace(/^v/,""),a=(j.assets||[]).find(x=>x.name.endsWith(".apk"));
-if(a&&newer(v,VER)&&a.browser_download_url.startsWith(`https://github.com/${REPO}/`)){$("newv").hidden=false;$("newv").textContent="⬆️ تحديث جديد "+v+" - اضغط للتنزيل";$("newv").onclick=()=>window.open(a.browser_download_url,"_system");$("ver").textContent="يوجد تحديث "+v}else if(manual)$("ver").textContent="أنت على أحدث إصدار "+VER}catch(e){if(manual)$("ver").textContent="تعذر فحص التحديثات"}}
+async function check(manual){$("ver").textContent=manual?"جاري الفحص…":"الإصدار "+VER;try{const r=await fetch(`https://api.github.com/repos/${REPO}/releases/latest`);if(!r.ok)throw 0;const j=await r.json(),v=String(j.tag_name).replace(/^v/,""),a=(j.assets||[]).find(x=>x.name.endsWith(".apk"));
+if(a&&newer(v,VER)&&a.browser_download_url.startsWith(`https://github.com/${REPO}/`)){$("newv").hidden=false;$("newv").textContent="⬆️ تحديث جديد "+v+" - اضغط للتنزيل";$("newv").onclick=()=>window.open(a.browser_download_url,"_system");$("ver").textContent="يوجد تحديث "+v;if(manual){$("ver").textContent="جاري تنزيل "+v+"… بعد التنزيل افتح الملف ودوس تثبيت";$("newv").onclick()}}else if(manual)$("ver").textContent="أنت على أحدث إصدار "+VER}catch(e){if(manual)$("ver").textContent="تعذر فحص التحديثات"}}
 
 /* ===== القرآن الكريم ===== */
 const q=document.createElement("section");q.id="quran";q.innerHTML='<h1>القرآن الكريم</h1><p class="mut" id="qs"></p><audio id="qa" controls style="width:100%"></audio>';
@@ -352,7 +362,7 @@ function imsakiya(){let a=0;while(a<400&&num(day(a)).month!=9)a++;
 let h="<table><tr><th>رمضان</th><th>التاريخ</th><th>الإمساك</th><th>الفجر</th><th>المغرب</th></tr>";for(let i=a;i<a+30&&num(day(i)).month==9;i++){const t=times(i);h+=`<tr><td>${num(day(i)).day}</td><td>${day(i).getDate()}/${day(i).getMonth()+1}</td><td>${fmt(t[0][1]-6e5)}</td><td>${fmt(t[0][1])}</td><td>${fmt(t[4][1])}</td></tr>`}return h+"</table>"}
 const table=el("div","");ram.append(el("button","📅 عرض إمساكية رمضان",()=>{table.innerHTML=imsakiya()}),table);
 const hc=card();hc.append(el("h3","التاريخ الهجري"));pick(hc,"تعديل حسب رؤية بلدك",[[-1,"-1 يوم"],[0,"بدون"],[1,"+1 يوم"]],load("hadj",0),v=>{save("hadj",v);showDate(Date.now());schedule()});
-$("set").append(el("p","الخصوصية: يُرسل موقعك إلى aladhan.com و open-meteo.com لحساب المواقيت وعرض الطقس فقط. لا إعلانات ولا حسابات."));
+$("set").append(el("p","الخصوصية: يُرسل موقعك إلى aladhan.com و open-meteo.com لحساب المواقيت وعرض الطقس فقط. التلاوات والتسجيلات تُشغّل من mp3quran.net و hisnmuslim.com، وفحص التحديثات من GitHub. لا إعلانات ولا حسابات."));
 showImsakiya=()=>{const o=el("div","");o.id="imsk";o.append(el("h3","إمساكية رمضان"),el("button","✕ إغلاق",()=>o.remove()));o.insertAdjacentHTML("beforeend",imsakiya());document.body.append(o)};
 })();
 {const b=el("button","",showImsakiya),ic=el("span","🌙");b.className="clocktile";ic.style.fontSize="2rem";b.append(ic,el("span","الإمساكية"));grid.append(b)}
@@ -386,7 +396,7 @@ add("🔔","الأذان",[$("alert")]);
 tile("🕌","المؤذنين",()=>{fromSet=true;$("golib").click()});$("golib").hidden=true;
 const icons=[["خلفية","🖼️","الخلفية"],["سمات","🎨","السمات"],["الشروق","🌅","الشروق والليل"],["محمد","💚","الصلاة على النبي"],["الصيام","🌙","الصيام"],["رمضان","🏮","رمضان"],["الهجري","📅","التاريخ الهجري"]];
 let ramPanel;cards.forEach(c=>{const t=c.querySelector("h3")?.textContent||"",m=icons.find(x=>t.includes(x[0]))||["","⚙️",t],d=add(m[1],m[2],[c]);if(c.id=="ram")ramPanel=d});
-add("🔄","التحديث",[$("upd"),$("ver")]);
+const up=add("🔄","التحديث",[$("upd"),$("ver")]);grid.lastElementChild.onclick=()=>{show(up);update()};
 add("🔒","الخصوصية",[priv]);
 const old=refreshSettings;refreshSettings=()=>{old();show(null)};
 [...$("tiles").children].find(b=>b.textContent.includes("أصوات رمضان"))?.addEventListener("click",()=>{show(ramPanel);fromHome=true});
