@@ -156,7 +156,7 @@ $("prev").onclick=()=>{mo.setMonth(mo.getMonth()-1);calendar()};$("nxt").onclick
 /* ===== الأذكار والأدعية ===== */
 const today=()=>new Date().toDateString(),doneList=()=>{const d=load("dz",{});return d.day==today()?d.list:[]};
 const tools=el("div",""),sum=el("p",""),sq=document.createElement("input");sum.className="card";sq.placeholder="ابحث في الأذكار والأدعية";
-tools.append(sum,sq,el("button","🌐 ابحث في النت",()=>{const u="https://www.google.com/search?hl=ar&q="+encodeURIComponent((sq.value.trim()+(isD?" دعاء":" أذكار")).trim());window.cordova?.InAppBrowser?cordova.InAppBrowser.open(u,"_blank","location=yes,hardwareback=yes"):window.open(u,"_blank")}));$("cats").before(tools);
+tools.append(sum,sq);$("cats").before(tools);
 let isD=false,opened="";
 function azTiles(){const q=sq.value.trim(),plain=t=>t.replace(/[\u064B-\u0652]/g,"");$("cats").className="tiles";$("cats").innerHTML="";$("dhikr").innerHTML="";const dn=doneList();
 sum.textContent="أذكار اليوم: "+["الصباح","المساء","النوم"].map(k=>(dn.includes(k)?"✅ ":"◯ ")+k).join("   ");
@@ -348,3 +348,6 @@ check();paint();draw();tick();setInterval(tick,1000);weather();setInterval(weath
 // كروت الإعدادات تبدأ مقفولة
 document.querySelectorAll("#set .card").forEach(x=>{if(x.querySelector(":scope>h3"))x.classList.add("col")});
 $("set").addEventListener("click",e=>{if(e.target.tagName=="H3"&&e.target.parentNode.classList.contains("card"))e.target.parentNode.classList.toggle("col")});
+
+/* فانوس رمضان */
+document.querySelectorAll("#tiles button").forEach(b=>{if(b.textContent.includes("أصوات رمضان"))b.querySelector("b").innerHTML="<svg viewBox='0 0 64 80' width='1.15em' height='1.35em' style='vertical-align:middle;filter:drop-shadow(0 0 7px #ffc95a88)' aria-hidden='true'><defs><linearGradient id='lg' x1='0' x2='1'><stop stop-color='#8a5f14'/><stop offset='.45' stop-color='#ffe7a3'/><stop offset='1' stop-color='#a8761d'/></linearGradient><radialGradient id='ll'><stop stop-color='#fff6c8'/><stop offset='.6' stop-color='#ffae35'/><stop offset='1' stop-color='#7a2c5e'/></radialGradient></defs><circle cx='32' cy='6' r='4.5' fill='none' stroke='url(#lg)' stroke-width='2.2'/><path fill='url(#lg)' d='M32 9c2 7 14 9 17 16H15c3-7 15-9 17-16ZM13 25h38v4H13ZM13 58h38v4H13ZM17 62h30l-7 9H24ZM22 71h20v4H22Z'/><path fill='url(#ll)' stroke='url(#lg)' stroke-width='2.4' d='M17 29h30l5 14-7 15H19l-7-15Z'/><path fill='none' stroke='url(#lg)' stroke-width='1.8' d='M25 29l-3 14 3 15M39 29l3 14-3 15M25 50V41q1-6 7-9 6 3 7 9v9Z'/></svg>"});
