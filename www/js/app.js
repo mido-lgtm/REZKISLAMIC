@@ -42,6 +42,7 @@ function go(p){cur=p;document.querySelectorAll("section").forEach(s=>s.classList
 const back=el("button","‹ رجوع",()=>go(up[cur]||"home"));back.id="back";back.hidden=true;back.style.marginBottom="10px";document.body.prepend(back);
 document.addEventListener("backbutton",e=>{e.preventDefault();cur=="home"?navigator.app?.exitApp():back.click()});
 function refreshSettings(){xCard();salCard();fastCard()}
+function openRamadan(){go("set");const c=$("ram");c.classList.remove("col");c.scrollIntoView()}
 
 /* ===== تشغيل الصوت ===== */
 const label=x=>x.replace(/\.mp3$/,"").replace(/_/g," ");
@@ -131,9 +132,17 @@ $("method").onchange=e=>{save("method",e.target.value);changed()};
 $("upd").onclick=()=>check(true);
 $("dst").value=load("dst",0);$("dst").onchange=()=>{save("dst",+$("dst").value);changed()};
 
-/* ===== القبلة والبوصلة والتقويم ===== */
-let mode="q",head=0;
-function needle(){const q=qibla(),a=mode=="q"?q-head:-head;$("needle").style.transform=`rotate(${a}deg)`;$("needle").innerHTML=`<svg viewBox="0 0 100 100"><path d="M50 4 72 44 57 40 57 82 43 82 43 40 28 44Z" fill="#f2a267"/></svg>`;$("dt").textContent=mode=="q"?"القبلة":"البوصلة";$("qt").textContent=mode=="q"?`🕋 القبلة على زاوية ${Math.round(q)}° من الشمال، اتبع السهم`:`اتجاهك ${Math.round(head)}° (السهم يشير للشمال 🧭)`}
+/* ===== القبلة والتقويم ===== */
+let head=0;
+// سهم القبلة: ذهبي بوجهين، وفي رأسه الكعبة
+const ARROW=`<svg viewBox="0 0 200 200"><defs><linearGradient id="g1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff0b8"/><stop offset="1" stop-color="#d4a12f"/></linearGradient><linearGradient id="g2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d4a12f"/><stop offset="1" stop-color="#8a6212"/></linearGradient></defs>
+<path d="M100 40 122 108 100 96Z" fill="url(#g2)"/><path d="M100 40 78 108 100 96Z" fill="url(#g1)"/>
+<path d="M100 164 110 104 100 96Z" fill="#8a6212" opacity=".55"/><path d="M100 164 90 104 100 96Z" fill="#d4a12f" opacity=".55"/>
+<circle cx="100" cy="100" r="9" fill="#fff6dc" stroke="#b8860b" stroke-width="3"/><circle cx="100" cy="100" r="3" fill="#8a6212"/>
+<g><rect x="88" y="14" width="24" height="24" rx="2" fill="#111" stroke="#e8c268" stroke-width="1.5"/><path d="M88 21h24" stroke="#e8c268" stroke-width="3"/><rect x="102" y="27" width="6" height="11" fill="#e8c268"/></g></svg>`;
+const TICKS=`<svg class="ticks" viewBox="0 0 200 200">${[...Array(72)].map((_,i)=>`<line x1="100" y1="5" x2="100" y2="${i%9?10:15}" stroke="#e8c268" stroke-width="${i%9?.8:2}" opacity="${i%9?.55:1}" transform="rotate(${i*5} 100 100)"/>`).join("")}<circle cx="100" cy="100" r="80" fill="none" stroke="#e8c268" stroke-width=".8" opacity=".35"/></svg>`;
+$("dial").insertAdjacentHTML("afterbegin",TICKS);$("needle").innerHTML=ARROW;
+function needle(){const q=qibla();$("needle").style.transform=`rotate(${q-head}deg)`;$("dt").textContent="القبلة";$("qt").textContent=`🕋 القبلة على زاوية ${Math.round(q)}° من الشمال، اتبع السهم`}
 const turn=e=>{const v=e.webkitCompassHeading??(e.absolute&&e.alpha!=null?360-e.alpha:null);if(v!=null){head=v;needle()}};addEventListener("deviceorientationabsolute",turn);addEventListener("deviceorientation",turn);
 let mo=new Date(new Date().getFullYear(),new Date().getMonth(),1,12);
 const hj=(d,o)=>new Intl.DateTimeFormat("ar-EG-u-ca-islamic-umalqura",o).format(H(d));
@@ -159,7 +168,7 @@ sq.oninput=azTiles;
 function book(d){isD=d;sq.value="";go("az");document.querySelector("#az h1").textContent=d?"مكتبة الأدعية":"أذكار المسلم";azTiles()}
 
 /* ===== أيقونات الرئيسية والمسبحة ===== */
-[["🕌","الصلوات",()=>go("prayers")],["🌅","الأذكار",()=>book(false)],["🤲","الأدعية",()=>book(true)],["📿","المسبحة",()=>go("tas")],["🕋","القبلة",()=>{mode="q";needle();go("dir")}],["🧭","البوصلة",()=>{mode="c";needle();go("dir")}],["📅","التقويم",()=>{calendar();go("cald")}],["⚙️","الإعدادات",()=>go("set")]].forEach(([i,n,f])=>{const b=el("button","",f);b.append(el("b",i),n);$("tiles").append(b)});
+[["🕌","الصلوات",()=>go("prayers")],["🌅","الأذكار",()=>book(false)],["🤲","الأدعية",()=>book(true)],["📿","المسبحة",()=>go("tas")],["🕋","القبلة",()=>{needle();go("dir")}],["🏮","أصوات رمضان",openRamadan],["📅","التقويم",()=>{calendar();go("cald")}],["⚙️","الإعدادات",()=>go("set")]].forEach(([i,n,f])=>{const b=el("button","",f);b.append(el("b",i),n);$("tiles").append(b)});
 let n=load("n",0),total=load("total",0);const draw=()=>{$("bead").textContent=n;$("stat").textContent=`الدورات: ${Math.floor(n/$("goal").value)}، الإجمالي: ${total}`};
 $("bead").onclick=()=>{n++;total++;navigator.vibrate?.(n%$("goal").value?20:[200]);save("n",n);save("total",total);draw()};$("reset").onclick=$("word").onchange=()=>{n=0;save("n",0);draw()};$("goal").onchange=draw;
 

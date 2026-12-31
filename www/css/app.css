@@ -20,14 +20,14 @@ h1{font-size:1.25rem;color:var(--brand)}.mut{color:var(--mut);font-size:.8rem}
 .row{display:flex;gap:8px;margin:8px 0;flex-wrap:wrap}.row>*{flex:1}
 .dk{width:100%;text-align:right;margin-bottom:10px}.dk p{font-family:Amiri,serif;font-size:1.3rem;line-height:2}.done{opacity:.4}
 #bead{display:block;width:230px;height:230px;border-radius:50%;margin:18px auto;font-size:3.8rem;border:12px solid var(--line)}
-#dial{width:240px;height:240px;border-radius:50%;border:3px solid var(--line);margin:24px auto;position:relative;background:var(--card)}
-#needle{position:absolute;inset:0;text-align:center;font-size:2.4rem;padding-top:8px}
+#dial{width:260px;height:260px;border-radius:50%;border:3px solid #e8c268;margin:24px auto;position:relative;background:radial-gradient(circle,var(--card) 55%,var(--bg));box-shadow:0 0 0 6px var(--card),0 0 28px #e8c26840}
+#dial .ticks{position:absolute;inset:0;width:100%;height:100%}
 #cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}#cal button{padding:6px 0;border-radius:10px}#cal small{display:block;color:var(--hot)}
 .over{position:fixed;inset:0;z-index:9;background:#2a1138;display:none;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:18px;padding:28px}
 #splash{display:flex}#splash img{width:150px;border-radius:34px}
 #where{display:flex;justify-content:space-between;align-items:center;margin-top:8px}
 #strip{gap:2px}#strip b{display:block}#strip i{display:block;font-style:normal;font-size:1.4rem}
-#needle{padding:0;transition:transform .2s}#needle svg{width:100%;height:100%}
+#needle{position:absolute;inset:0;transition:transform .2s}#needle svg{width:100%;height:100%}
 .card{background:var(--card);border-radius:18px;padding:14px;margin-bottom:12px}.card h3{color:var(--hot);margin-bottom:10px}
 .card label{display:block;margin:8px 0}.card input[type=checkbox]{width:22px;height:22px;float:left;margin:0}.card input[type=range]{width:100%}
 #tabs{display:flex;gap:4px;margin:10px 0}#tabs button{flex:1;padding:8px 0;font-size:.8rem}
