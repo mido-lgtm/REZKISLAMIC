@@ -32,10 +32,13 @@ jobs:
         env:
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
         run: |
-          npm install -g cordova@12
-          npm install
-          cordova platform add android@13
-          cordova build android --release -- --packageType=apk --keystore="$RUNNER_TEMP/release.keystore" --storePassword="$KEYSTORE_PASSWORD" --alias=rezk --password="$KEYSTORE_PASSWORD"
+          set -o pipefail
+          {
+            npm install -g cordova@12
+            npm install
+            cordova platform add android@13
+            cordova build android --release -- --packageType=apk --keystore="$RUNNER_TEMP/release.keystore" --storePassword="$KEYSTORE_PASSWORD" --alias=rezk --password="$KEYSTORE_PASSWORD"
+          } 2>&1 | tee build.log
       - uses: actions/upload-artifact@v4
         with:
           name: REZKISLAMIC-apk
@@ -45,6 +48,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          exec > >(tee -a build.log) 2>&1
           APK=platforms/android/app/build/outputs/apk/release/app-release.apk
           VER=$(sed -n 's/.*<widget [^>]* version="\([^"]*\)".*/\1/p' config.xml)
           test -n "$VER"
@@ -53,3 +57,11 @@ jobs:
           else
             gh release create "v$VER" "$APK" --title "$VER" --notes "REZKISLAMIC $VER"
           fi
+      - name: Show error reason
+        if: failure()
+        run: |
+          test -f build.log || exit 0
+          MSG=$( { grep -iE -A3 "went wrong|error:|failed|exception" build.log | head -30; echo ...; tail -n 12 build.log; } | head -c 3500 )
+          MSG=${MSG//'%'/'%25'}
+          MSG=${MSG//$'\n'/'%0A'}
+          echo "::error title=Build error::$MSG"

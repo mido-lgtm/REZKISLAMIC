@@ -156,11 +156,11 @@ $("prev").onclick=()=>{mo.setMonth(mo.getMonth()-1);calendar()};$("nxt").onclick
 /* ===== الأذكار والأدعية ===== */
 const today=()=>new Date().toDateString(),doneList=()=>{const d=load("dz",{});return d.day==today()?d.list:[]};
 const tools=el("div",""),sum=el("p",""),sq=document.createElement("input");sum.className="card";sq.placeholder="ابحث في الأذكار والأدعية";
-tools.append(sum,sq);$("cats").before(tools);
+tools.append(sum,sq,el("button","🌐 ابحث في النت",()=>{const u="https://www.google.com/search?hl=ar&q="+encodeURIComponent((sq.value.trim()+(isD?" دعاء":" أذكار")).trim());window.cordova?.InAppBrowser?cordova.InAppBrowser.open(u,"_blank","location=yes,hardwareback=yes"):window.open(u,"_blank")}));$("cats").before(tools);
 let isD=false,opened="";
-function azTiles(){const q=sq.value.trim(),plain=t=>t.replace(/[\u064B-\u0652]/g,"");$("cats").className="tiles";$("cats").innerHTML="";$("dhikr").innerHTML="";const dn=doneList();
+function azTiles(){const q=sq.value.trim(),plain=t=>norm(t.replace(/[\u0670\u0640]/g,""));$("cats").className="tiles";$("cats").innerHTML="";$("dhikr").innerHTML="";const dn=doneList();
 sum.textContent="أذكار اليوم: "+["الصباح","المساء","النوم"].map(k=>(dn.includes(k)?"✅ ":"◯ ")+k).join("   ");
-Object.keys(A).filter(k=>q?plain(k).includes(plain(q))||A[k].some(x=>plain(x[0]).includes(plain(q))):dua.includes(k)==isD).forEach(k=>$("cats").append(el("button",(dn.includes(k)?"✅ ":(IM[k]||"🤲")+" ")+k,()=>openCat(k))))}
+Object.keys(A).filter(k=>q?plain(k).includes(plain(q))||A[k].some(x=>plain(x[0]).includes(plain(q))):ADHKAR.has(k)!=isD).forEach(k=>$("cats").append(el("button",(dn.includes(k)?"✅ ":(IM[k]||"🤲")+" ")+k,()=>openCat(k))))}
 function openCat(k){opened=k;$("cats").className="row";$("cats").innerHTML="";$("cats").append(el("button","‹ كل الأقسام",azTiles));$("dhikr").innerHTML="";let rest=A[k].length;
 A[k].forEach(([x,n])=>{let left=n;const b=el("button","",()=>{if(!left)return;left--;navigator.vibrate?.(20);c.textContent=left?"المتبقي "+left:"تم ✓";if(!left){b.classList.add("done");if(!--rest){const d=doneList();if(!d.includes(k))d.push(k);save("dz",{day:today(),list:d})}}});
 b.className="dk";const t=el("p",x),c=el("span","اضغط للعد، المتبقي "+n);c.className="mut";b.append(t,c);$("dhikr").append(b)});scrollTo(0,0)}
@@ -206,7 +206,7 @@ let wtext="",wkey="",wat=0;
 async function weather(){const [n,a,b]=place(),k=a+","+b;if(k==wkey&&Date.now()-wat<18e5)return;wkey=k;wat=Date.now();try{const c=(await(await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${a}&longitude=${b}&current=temperature_2m,relative_humidity_2m,weather_code`)).json()).current,t=Math.round(c.temperature_2m);wx.textContent=`🌡️ ${t}° · ${sky(c.weather_code)}`;wtext=`الطقس في ${n}: ${sky(c.weather_code)}، درجة الحرارة ${t}، والرطوبة ${c.relative_humidity_2m} بالمئة`}catch(e){wkey="";wx.textContent="الطقس غير متاح";wtext=""}}
 say.onclick=()=>{const text=wtext||"الطقس غير متاح الآن";if(window.TTS)TTS.speak({text,locale:"ar-EG",rate:1}).then?.(()=>{},()=>alertText(text));else if(window.speechSynthesis){const u=new SpeechSynthesisUtterance(text);u.lang="ar-EG";speechSynthesis.speak(u)}else alertText(text)};
 const alertText=t=>wx.textContent=t;
-
+weather();setInterval(weather,6e4);
 
 /* ===== خلفيات الأذان وسمات البرنامج ===== */
 const bgs=el("div","");bgs.className="card";bgs.append(el("h3","خلفية الأذان"));
@@ -248,7 +248,7 @@ document.addEventListener("resume",()=>window.RezkAdhan&&nativeSchedule());
 $("alert").addEventListener("click",()=>{if(alerts&&window.RezkAdhan)RezkAdhan.setup()});
 
 /* ===== الشروق والضحى والقيام ===== */
-const xs=load("xt",{}),REC={sh:"",du:"audio/duha.mp3",qi:"audio/qiyam.mp3",th:"audio/qiyam.mp3"},xc=k=>{const c={on:false,min:20,...xs[k]};if(c.snd===undefined||c.snd=="tts"||c.snd=="audio/third.mp3")c.snd=REC[k];return c};
+const xs=load("xt",{}),REC={sh:"audio/duha.mp3",du:"audio/duha.mp3",qi:"audio/qiyam.mp3",th:"audio/qiyam.mp3"},xc=k=>{const c={on:false,min:20,...xs[k]};if(c.snd===undefined||c.snd=="tts"||c.snd=="audio/third.mp3"||(k=="sh"&&!c.snd))c.snd=REC[k];return c};
 function xTime(k,d){const t=times(d);if(k=="th"){const mg=t[4][1];return mg+(times(d+1)[0][1]-mg)/3}if(k=="sh")return t[1][1];if(k=="du")return t[1][1]+xc("du").min*6e4;const m=times(d-1)[4][1];return m+(t[0][1]-m)*2/3}
 function xCard(){xb.innerHTML="";xb.append(el("h3","الشروق والضحى والليل"));
 XT.forEach(([k,title,say])=>{const c=xc(k),set=o=>{xs[k]={...xc(k),...o};save("xt",xs);if(o.on&&!alerts)$("alert").click();else schedule();xCard()};
@@ -261,7 +261,7 @@ const xb=el("div","");xb.className="card";$("set").append(xb);
 
 /* ===== مربع الأدعية المتحرك ===== */
 const tk=el("div","");tk.className="card tick";const tp=el("p","");tk.append(tp);document.querySelector("#home .grid").before(tk);
-const DU=DU0;let di=Math.random()*99|0;
+let di=Math.random()*99|0;
 const nextDua=()=>{const SD=DU.filter(x=>x.length<80);tp.textContent=SD[di++%SD.length];tp.style.animation="none";void tp.offsetWidth;tp.style.animation=""};tk.onclick=nextDua;nextDua();setInterval(nextDua,9000);
 
 /* ===== التسابيح والأدعية الصوتية ===== */
@@ -349,5 +349,23 @@ check();paint();draw();tick();setInterval(tick,1000);weather();setInterval(weath
 document.querySelectorAll("#set .card").forEach(x=>{if(x.querySelector(":scope>h3"))x.classList.add("col")});
 $("set").addEventListener("click",e=>{if(e.target.tagName=="H3"&&e.target.parentNode.classList.contains("card"))e.target.parentNode.classList.toggle("col")});
 
-/* فانوس رمضان */
-document.querySelectorAll("#tiles button").forEach(b=>{if(b.textContent.includes("أصوات رمضان"))b.querySelector("b").innerHTML="<svg viewBox='0 0 64 80' width='1.15em' height='1.35em' style='vertical-align:middle;filter:drop-shadow(0 0 7px #ffc95a88)' aria-hidden='true'><defs><linearGradient id='lg' x1='0' x2='1'><stop stop-color='#8a5f14'/><stop offset='.45' stop-color='#ffe7a3'/><stop offset='1' stop-color='#a8761d'/></linearGradient><radialGradient id='ll'><stop stop-color='#fff6c8'/><stop offset='.6' stop-color='#ffae35'/><stop offset='1' stop-color='#7a2c5e'/></radialGradient></defs><circle cx='32' cy='6' r='4.5' fill='none' stroke='url(#lg)' stroke-width='2.2'/><path fill='url(#lg)' d='M32 9c2 7 14 9 17 16H15c3-7 15-9 17-16ZM13 25h38v4H13ZM13 58h38v4H13ZM17 62h30l-7 9H24ZM22 71h20v4H22Z'/><path fill='url(#ll)' stroke='url(#lg)' stroke-width='2.4' d='M17 29h30l5 14-7 15H19l-7-15Z'/><path fill='none' stroke='url(#lg)' stroke-width='1.8' d='M25 29l-3 14 3 15M39 29l3 14-3 15M25 50V41q1-6 7-9 6 3 7 9v9Z'/></svg>"});
+/* ===== الإعدادات أيقونات ===== */
+(()=>{const set=$("set"),cards=[...set.querySelectorAll(":scope>.card")],priv=set.lastElementChild,lab=id=>$(id).closest("label");
+const grid=el("div",""),back=el("button","↩ كل الإعدادات",()=>show(null));grid.id="sg";back.style.width="100%";set.querySelector("h1").after(grid,back);
+set.querySelectorAll(":scope>br").forEach(x=>x.remove());const panels=[];
+const deco=el("div","");deco.id="deco";deco.innerHTML=`<p>۞ أَلَا بِذِكْرِ اللَّهِ تَطْمَئِنُّ الْقُلُوبُ ۞</p>
+<svg viewBox="0 0 320 130" aria-hidden="true" fill="currentColor"><path d="M250 12a14 14 0 1 0 12 24 12 12 0 0 1-12-24z"/><g><circle cx="60" cy="22" r="2"/><circle cx="96" cy="10" r="1.4"/><circle cx="212" cy="30" r="1.6"/><circle cx="290" cy="44" r="1.3"/></g><path d="M22 130V52l7-16 7 16v78zM284 130V52l7-16 7 16v78zM52 130V96q18-30 36 0v34zM232 130V96q18-30 36 0v34zM98 130V88h10q0-30 52-52 52 22 52 52h10v42h-48v-18q-14-24-28 0v18zM158 36V22h4v14z"/><path d="M0 130v-4h320v4z"/></svg>
+<p class="nm">REZKISLAMIC PRO</p>`;grid.after(deco);
+function show(p){deco.hidden=!!p;panels.forEach(x=>x.hidden=x!==p);grid.hidden=!!p;back.hidden=!p;if(p)p.querySelectorAll(".card").forEach(c=>c.classList.remove("col"));scrollTo(0,0)}
+const tile=(icon,name,f)=>{const b=el("button","",f);b.append(el("b",icon),el("span",name));grid.append(b)};
+const add=(icon,name,nodes)=>{const d=el("div","");d.hidden=true;d.append(...nodes);set.append(d);panels.push(d);tile(icon,name,()=>show(d));return d};
+add("📍","المواقيت",[lab("city"),lab("method"),lab("dst"),$("net")]);
+add("🔔","الأذان",[$("alert")]);
+tile("🕌","المؤذنين",()=>$("golib").click());$("golib").hidden=true;
+const icons=[["خلفية","🖼️","الخلفية"],["سمات","🎨","السمات"],["الشروق","🌅","الشروق والليل"],["محمد","💚","الصلاة على النبي"],["الصيام","🌙","الصيام"],["رمضان","🏮","رمضان"],["الهجري","📅","التاريخ الهجري"]];
+let ramPanel;cards.forEach(c=>{const t=c.querySelector("h3")?.textContent||"",m=icons.find(x=>t.includes(x[0]))||["","⚙️",t],d=add(m[1],m[2],[c]);if(c.id=="ram")ramPanel=d});
+add("🔄","التحديث",[$("upd"),$("ver")]);
+add("🔒","الخصوصية",[priv]);
+const old=refreshSettings;refreshSettings=()=>{old();show(null)};
+[...$("tiles").children].find(b=>b.textContent.includes("أصوات رمضان"))?.addEventListener("click",()=>show(ramPanel));
+show(null)})();
