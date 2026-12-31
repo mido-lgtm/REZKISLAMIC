@@ -86,6 +86,10 @@ public class Adhan extends CordovaPlugin {
       quiet();
       try {
         JSONObject o = new JSONObject(i.getStringExtra("j"));
+        // أثناء المكالمة: إشعار صامت فقط
+        if (((AudioManager) getSystemService(AUDIO_SERVICE)).getMode() != AudioManager.MODE_NORMAL) {
+          o.put("quiet", true); o.put("sound", "-"); o.put("next", ""); o.put("say", "");
+        }
         Intent open = new Intent(this, Screen.class).putExtra("j", o.toString()).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
         PendingIntent full = PendingIntent.getActivity(this, 1, open, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
         PendingIntent stop = PendingIntent.getService(this, 2, new Intent(this, Play.class), PendingIntent.FLAG_IMMUTABLE);
@@ -126,24 +130,27 @@ public class Adhan extends CordovaPlugin {
         float v = (float) o.optDouble("vol", 1);
         mp.setVolume(v, v);
         final String[] next = { o.optString("next") };
+        final boolean isShort = o.optBoolean("short");
+        final String adhan = o.optString("adhan", s);
         final Runnable done = new Runnable() {
           @Override public void run() {
             h.removeCallbacksAndMessages(null);
-            String a = next[0]; next[0] = "";
+            String[] q = next[0].split("\\|", 2); String a = q[0]; next[0] = q.length > 1 ? q[1] : "";
             if (a.isEmpty() || mp == null) { end.run(); return; }
             try {
               mp.reset();
               mp.setAudioAttributes(new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ALARM).build());
-              try (AssetFileDescriptor f = getAssets().openFd("www/" + a)) { mp.setDataSource(f.getFileDescriptor(), f.getStartOffset(), f.getLength()); }
+              if (a.startsWith("/")) mp.setDataSource(a);
+              else try (AssetFileDescriptor f = getAssets().openFd("www/" + a)) { mp.setDataSource(f.getFileDescriptor(), f.getStartOffset(), f.getLength()); }
               mp.setVolume(v, v);
               mp.prepare(); mp.start();
-              h.postDelayed(end, 420000);
+              h.postDelayed(this, isShort && a.equals(adhan) ? 20000 : 420000);
             } catch (Exception e) { end.run(); }
           }
         };
         mp.setOnCompletionListener(m -> done.run());
         mp.prepare(); mp.start();
-        h.postDelayed(done, o.optBoolean("short") ? 20000 : 420000);
+        h.postDelayed(done, isShort && s.equals(adhan) ? 20000 : 420000);
       } catch (Exception e) { android.util.Log.e("adhan", "play", e); end.run(); }
       return START_NOT_STICKY;
     }
