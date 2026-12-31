@@ -352,20 +352,23 @@ $("set").addEventListener("click",e=>{if(e.target.tagName=="H3"&&e.target.parent
 /* ===== الإعدادات أيقونات ===== */
 (()=>{const set=$("set"),cards=[...set.querySelectorAll(":scope>.card")],priv=set.lastElementChild,lab=id=>$(id).closest("label");
 const grid=el("div",""),back=el("button","↩ كل الإعدادات",()=>show(null));grid.id="sg";back.style.width="100%";set.querySelector("h1").after(grid,back);
-set.querySelectorAll(":scope>br").forEach(x=>x.remove());const panels=[];
+set.querySelectorAll(":scope>br").forEach(x=>x.remove());const panels=[];let fromHome=false,fromSet=false;
+// زر الرجوع: من داخل أيقونة يرجع لأيقونات الإعدادات أولا
+$("back").addEventListener("click",e=>{if(cur=="set"&&grid.hidden&&!fromHome){e.stopImmediatePropagation();hstop();halt();show(null)}else if(cur=="libp"&&fromSet){e.stopImmediatePropagation();fromSet=false;halt();go("set")}},true);
 const deco=el("div","");deco.id="deco";deco.innerHTML=`<p>۞ أَلَا بِذِكْرِ اللَّهِ تَطْمَئِنُّ الْقُلُوبُ ۞</p>
 <svg viewBox="0 0 320 130" aria-hidden="true" fill="currentColor"><path d="M250 12a14 14 0 1 0 12 24 12 12 0 0 1-12-24z"/><g><circle cx="60" cy="22" r="2"/><circle cx="96" cy="10" r="1.4"/><circle cx="212" cy="30" r="1.6"/><circle cx="290" cy="44" r="1.3"/></g><path d="M22 130V52l7-16 7 16v78zM284 130V52l7-16 7 16v78zM52 130V96q18-30 36 0v34zM232 130V96q18-30 36 0v34zM98 130V88h10q0-30 52-52 52 22 52 52h10v42h-48v-18q-14-24-28 0v18zM158 36V22h4v14z"/><path d="M0 130v-4h320v4z"/></svg>
 <p class="nm">REZKISLAMIC PRO</p>`;grid.after(deco);
-function show(p){deco.hidden=!!p;panels.forEach(x=>x.hidden=x!==p);grid.hidden=!!p;back.hidden=!p;if(p)p.querySelectorAll(".card").forEach(c=>c.classList.remove("col"));scrollTo(0,0)}
+function show(p){fromHome=false;deco.hidden=!!p;panels.forEach(x=>x.hidden=x!==p);grid.hidden=!!p;back.hidden=true;if(p)p.querySelectorAll(".card").forEach(c=>c.classList.remove("col"));scrollTo(0,0)}
 const tile=(icon,name,f)=>{const b=el("button","",f);b.append(el("b",icon),el("span",name));grid.append(b)};
 const add=(icon,name,nodes)=>{const d=el("div","");d.hidden=true;d.append(...nodes);set.append(d);panels.push(d);tile(icon,name,()=>show(d));return d};
 add("📍","المواقيت",[lab("city"),lab("method"),lab("dst"),$("net")]);
 add("🔔","الأذان",[$("alert")]);
-tile("🕌","المؤذنين",()=>$("golib").click());$("golib").hidden=true;
+tile("🕌","المؤذنين",()=>{fromSet=true;$("golib").click()});$("golib").hidden=true;
 const icons=[["خلفية","🖼️","الخلفية"],["سمات","🎨","السمات"],["الشروق","🌅","الشروق والليل"],["محمد","💚","الصلاة على النبي"],["الصيام","🌙","الصيام"],["رمضان","🏮","رمضان"],["الهجري","📅","التاريخ الهجري"]];
 let ramPanel;cards.forEach(c=>{const t=c.querySelector("h3")?.textContent||"",m=icons.find(x=>t.includes(x[0]))||["","⚙️",t],d=add(m[1],m[2],[c]);if(c.id=="ram")ramPanel=d});
 add("🔄","التحديث",[$("upd"),$("ver")]);
 add("🔒","الخصوصية",[priv]);
 const old=refreshSettings;refreshSettings=()=>{old();show(null)};
-[...$("tiles").children].find(b=>b.textContent.includes("أصوات رمضان"))?.addEventListener("click",()=>show(ramPanel));
+[...$("tiles").children].find(b=>b.textContent.includes("أصوات رمضان"))?.addEventListener("click",()=>{show(ramPanel);fromHome=true});
+$("tiles").addEventListener("click",()=>fromSet=false,true);
 show(null)})();

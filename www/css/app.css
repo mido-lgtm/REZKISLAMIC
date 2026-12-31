@@ -89,3 +89,5 @@ body{padding-top:calc(18px + env(safe-area-inset-top))}
 
 #set.show{display:flex;flex-direction:column;min-height:calc(100vh - 110px)}
 #deco{margin-top:auto;padding-top:18px;text-align:center;color:#e8c268}#deco p{margin:8px 0;font-size:1.05rem}#deco svg{width:100%;max-width:420px;display:block;margin:auto;opacity:.75}#deco .nm{font-size:.75rem;letter-spacing:3px;opacity:.7}
+
+#set.show{min-height:calc(100vh - 170px)}#deco{padding-bottom:14px}#deco svg{max-width:280px;max-height:115px}
