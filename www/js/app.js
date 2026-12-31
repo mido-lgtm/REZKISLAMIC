@@ -339,18 +339,8 @@ showImsakiya=()=>{const o=el("div","");o.id="imsk";o.append(el("h3","إمساك�
 
 /* ===== زخارف الرئيسية (رسوم SVG) ===== */
 (()=>{
-// قبة بهلالها
-const dome=(cx,y,r)=>`<path d="M${cx-r} ${y}C${cx-r*1.25} ${y-r*.9} ${cx-r*.25} ${y-r*1.05} ${cx} ${y-r*1.55}C${cx+r*.25} ${y-r*1.05} ${cx+r*1.25} ${y-r*.9} ${cx+r} ${y}Z"/><rect x="${cx-.5}" y="${y-r*1.55-5}" width="1" height="5"/><circle cx="${cx}" cy="${y-r*1.55-6}" r="1.6"/>`;
-const minaret=(cx,h)=>`<rect x="${cx-3}" y="${80-h}" width="6" height="${h}"/><rect x="${cx-5}" y="${80-h*.68}" width="10" height="3"/>${dome(cx,80-h,4)}`;
-const arch=(cx,w)=>`M${cx-w} 80V70Q${cx-w} 63 ${cx} 59Q${cx+w} 63 ${cx+w} 70V80Z`;
-const skyline=cls=>`<svg class="${cls}" viewBox="0 0 360 80" preserveAspectRatio="${cls=="footer"?"none":"xMidYMax slice"}" aria-hidden="true"><g fill="#e8c268">${minaret(24,48)}${minaret(96,36)}${minaret(264,36)}${minaret(336,48)}
-${dome(62,66,17)}<rect x="40" y="66" width="44" height="14"/>${dome(298,66,17)}<rect x="276" y="66" width="44" height="14"/>${dome(140,68,14)}<rect x="122" y="68" width="36" height="12"/>${dome(220,68,14)}<rect x="202" y="68" width="36" height="12"/>${dome(180,58,25)}<rect x="152" y="58" width="56" height="22"/><rect y="77" width="360" height="3"/></g>
-<g fill="#2a1438">${[62,140,220,298].map(c=>`<path d="${arch(c,5)}"/>`).join("")}<path d="${arch(180,9)}"/></g></svg>`;
 const sky=`<svg class="sky" viewBox="0 0 70 60" aria-hidden="true"><path d="M34 6a22 22 0 1 0 22 33A19 19 0 0 1 34 6Z" fill="#ffd978"/><g fill="#fff6d8">${[[54,12,2.2],[64,30,1.3],[46,26,1],[8,8,1.2]].map(([a,b,r])=>`<circle cx="${a}" cy="${b}" r="${r}"/>`).join("")}</g></svg>`;
-const lantern=cls=>`<svg class="lantern ${cls}" viewBox="0 0 30 60" aria-hidden="true"><path d="M15 0v9" stroke="#e8c268" stroke-width="1.5"/><circle cx="15" cy="30" r="14" fill="#ffd978" opacity=".18"/><path d="M8 18Q15 6 22 18Z" fill="#e8c268"/><path d="M7 18h16l3 12-5 14H9L4 30Z" fill="#ffcf5c" stroke="#b8860b" stroke-width="2"/><path d="M15 18v26M10 19 8 30l4 13M20 19l2 11-4 13" stroke="#b8860b" stroke-width="1" fill="none"/><path d="M9 44h12l-2 5h-8Z" fill="#e8c268"/><path d="M15 49v8" stroke="#e8c268" stroke-width="2"/></svg>`;
-$("hero").insertAdjacentHTML("afterbegin",skyline("skyline")+sky);
-document.querySelector("#home .tick").insertAdjacentHTML("beforeend",lantern("r")+lantern("l"));
-document.querySelector("#home .grid").insertAdjacentHTML("afterend",skyline("footer"));
+$("hero").insertAdjacentHTML("afterbegin",sky);
 })();
 /* ===== التشغيل ===== */
 Object.keys(files).forEach(k=>get(k).catch(()=>{}));
