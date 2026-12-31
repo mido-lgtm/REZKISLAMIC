@@ -298,21 +298,26 @@ const nextDua=()=>{const SD=DU.filter(x=>x.length<80);tp.textContent=SD[di++%SD.
 const au=document.createElement("section");au.id="aud";au.innerHTML='<h1 id="aut"></h1><p class="mut">▶ للاستماع. 📎 لإضافة ملف صوتي.</p><div id="aul"></div>';$("home").after(au);
 const stopAll=()=>{halt();window.TTS?.speak({text:""});window.speechSynthesis?.cancel()};
 function audioPage(title,id,list){go("aud");$("aut").textContent=title;const l=$("aul");l.innerHTML="";l.append(el("button","⏹ إيقاف",stopAll));
+const mine=key=>sound(key,100).then(()=>{const a=audio;if(a)a.onended=()=>{if(audio!=a)return;const i=list.findIndex((x,n)=>key=="صوت "+id+" "+n);if(i<0)return;const n=list.findIndex((x,n)=>n>i&&files["صوت "+id+" "+n]);if(n>=0)mine("صوت "+id+" "+n)}});
 const row=(label,key,text)=>{const d=el("div",""),up=document.createElement("input");d.className="row";up.type="file";up.accept="audio/*";up.hidden=true;
-const play=el("button",(files[key]?"🔊 ":"▶ ")+label,()=>{stopAll();if(files[key])sound(key,100);else if(text)speak(text);else up.click()});play.style.flex="5";
+const play=el("button",(files[key]?"🔊 ":"▶ ")+label,()=>{stopAll();if(files[key])mine(key);else if(text)speak(text);else up.click()});play.style.flex="5";
 up.onchange=()=>{const f=up.files[0];if(!f)return;put(key,f);audioPage(title,id,list)};d.append(play,el("button","📎",()=>up.click()),up);l.append(d)};
 row("ملف صوتي كامل للقسم","صوت "+id+" كامل");list.forEach((x,n)=>row(x,"صوت "+id+" "+n,x))}
 const grid=document.querySelector("#home .grid");
 [["📿","تسابيح صوتية",()=>hisn("تسابيح صوتية",true,"tas",TAS)],["🎧","أدعية صوتية",()=>hisn("أدعية صوتية",false,"dua",DU)]].forEach(([i,t,f])=>{const b=el("button","",f);b.append(el("b",i),t);grid.append(b)});
 let HS=null,hp=null;
 const hstop=()=>{if(hp){hp.pause();hp=null}};
-function hplay(list,n,all){stopAll();hstop();const a=hp=new Audio(list[n][1]);a.onended=()=>{if(all&&hp==a&&n+1<list.length)hplay(list,n+1,all)};a.play().catch(()=>$("aut").textContent="تعذر التشغيل، تأكد من الإنترنت")}
+// بيكمّل لوحده، ولما المقطع الأخير يخلص ينادي done
+function hplay(list,n,done){stopAll();hstop();const a=hp=new Audio(list[n][1]);a.onended=()=>{if(hp!=a)return;if(n+1<list.length)hplay(list,n+1,done);else done?.()};a.play().catch(()=>$("aut").textContent="تعذر التشغيل، تأكد من الإنترنت")}
 async function hisn(title,tas,id,mine){go("aud");$("aut").textContent=title;const l=$("aul");l.innerHTML="جار التحميل…";
 try{HS=HS||await(await fetch("hisn.json")).json()}catch(e){HS=null}
-const cats=(HS||[]).filter(c=>!tas||/تسبيح|استغفار/.test(norm(c.t)));
+const cats=(HS||[]).filter(c=>!tas||/تسبيح|استغفار|يسبح/.test(norm(c.t)));
+if(tas&&cats.length)cats.unshift({t:"📿 التسبيح الكامل",l:cats.flatMap(c=>c.l),all:true});
 const [q,box]=[document.createElement("input"),el("div","")];q.placeholder="ابحث في الأقسام";
 const home=()=>{hstop();box.innerHTML="";cats.filter(c=>norm(c.t).includes(norm(q.value.trim()))).forEach(c=>box.append(el("button",c.t,()=>open1(c))))};
-const open1=c=>{box.innerHTML="";box.append(el("button","‹ كل الأقسام",home),el("button","▶ تشغيل الكل",()=>hplay(c.l,0,true)),el("button","⏹ إيقاف",hstop));c.l.forEach((x,n)=>{const b=el("button","",()=>hplay(c.l,n));b.className="dk";b.append(el("p",x[0]),el("span","▶ استمع"));box.append(b)})};
+// لما القسم يخلص يفتح اللي بعده ويكمّل ("التسبيح الكامل" جامع كل الأقسام فبيقف في آخره)
+const play1=(c,n)=>hplay(c.l,n,()=>{const next=cats[cats.indexOf(c)+1];if(next&&!c.all){open1(next);play1(next,0)}});
+const open1=c=>{box.innerHTML="";box.append(el("button","‹ كل الأقسام",home),el("button","▶ تشغيل الكل",()=>play1(c,0)),el("button","⏹ إيقاف",hstop));c.l.forEach((x,n)=>{const b=el("button","",()=>play1(c,n));b.className="dk";b.append(el("p",x[0]),el("span","▶ استمع"));box.append(b)})};
 box.className="hs";q.oninput=home;l.innerHTML="";l.append(el("p",cats.length?"القراءة: حمد الدريهم، من موقع حصن المسلم. التشغيل يحتاج إنترنت.":"قائمة التسجيلات غير متاحة في هذا البناء."),q,box,el("button","🎙 تسجيلاتي",()=>audioPage(title,id,mine)));home()}
 document.addEventListener("backbutton",hstop);$("back").addEventListener("click",hstop);
 
@@ -415,3 +420,6 @@ document.querySelectorAll("#tiles b,#sg b").forEach((b,n)=>{if(b.textContent=="�
 const draw=()=>{const d=new Date();d.setHours(12,0,0,0);const get=o=>new Intl.DateTimeFormat("ar-EG-u-ca-islamic-umalqura-nu-latn",o).format(H(d)),day=parseInt(get({day:"numeric"}),10),month=get({month:"long"});
 icons.forEach(b=>b.innerHTML=`<svg class="hcal" viewBox="0 0 48 48" role="img" aria-label="${day} ${month}"><rect x="3" y="6" width="42" height="39" rx="8" fill="#fff6da"/><path d="M3 14a8 8 0 0 1 8-8h26a8 8 0 0 1 8 8v5H3z" fill="#c8931f"/><path d="M13 2v8M35 2v8" stroke="#ffe7a0" stroke-width="4" stroke-linecap="round"/><text x="24" y="17" text-anchor="middle" font-size="9" font-weight="bold" fill="#fff" textLength="${month.length>6?34:""}" lengthAdjust="spacingAndGlyphs">${month}</text><text x="24" y="39" text-anchor="middle" font-size="21" font-weight="bold" fill="#2a1138">${day}</text></svg>`)};
 draw();setInterval(draw,6e4)})();
+
+/* ===== أبواب التسبيح من حصن المسلم تحت المسبحة (تشتغل من غير نت) ===== */
+Object.keys(A).filter(k=>/تسبيح|استغفار|يسبح/.test(norm(k))).forEach(k=>{const b=el("button","📖 "+k,()=>{book(false);openCat(k)});b.style.cssText="width:100%;margin-top:8px";$("tas").append(b)});
