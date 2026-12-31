@@ -59,9 +59,12 @@ jobs:
           fi
       - name: Show error reason
         if: failure()
+        env:
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
         run: |
           test -f build.log || exit 0
           MSG=$( { grep -iE -A3 "went wrong|error:|failed|exception" build.log | head -30; echo ...; tail -n 12 build.log; } | head -c 3500 )
+          test -z "$KEYSTORE_PASSWORD" || MSG=${MSG//"$KEYSTORE_PASSWORD"/***}
           MSG=${MSG//'%'/'%25'}
           MSG=${MSG//$'\n'/'%0A'}
           echo "::error title=Build error::$MSG"

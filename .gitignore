@@ -3,3 +3,7 @@ node_modules/
 platforms/
 plugins/
 _site/
+*.jks
+*.7z
+BACKUP_PASS
+password*.txt

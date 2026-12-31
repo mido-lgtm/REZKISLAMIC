@@ -206,8 +206,15 @@ const api=async p=>(await fetch("https://mp3quran.net/api/v3/"+p+"?language=ar")
 function reciters(){mo2=null;ql.innerHTML="";recs.filter(r=>norm(r.name).includes(norm(qq.value.trim()))).sort((a,b)=>ar(a.name,b.name)).forEach(r=>r.moshaf.forEach(m=>ql.append(item(r.name+" — "+m.name,false,()=>{mo2=m;rname=r.name;qq.value="";surahs()}))))}
 function surahs(){ql.innerHTML="";ql.append(el("button","‹ كل القراء",()=>{qq.value="";reciters()}));const have=mo2.surah_list.split(",").map(Number);
 suwar.filter(s=>have.includes(s.id)&&norm(s.name).includes(norm(qq.value.trim()))).forEach(s=>ql.append(item(s.id+". سورة "+s.name,s.id==now2,()=>play(s.id))))}
-function play(id){halt();now2=id;const a=$("qa");a.src=mo2.server+String(id).padStart(3,"0")+".mp3";a.play().catch(()=>$("qs").textContent="تعذر التشغيل، تأكد من الإنترنت");$("qs").textContent=rname+" — سورة "+(suwar.find(s=>s.id==id)?.name||id);surahs()}
-$("qa").onended=()=>{const n=mo2?.surah_list.split(",").map(Number).find(x=>x>now2);if(n)play(n)};
+// التلاوة لها حالتها: تصفح قارئ تاني أو الخروج من الصفحة ما يوقفش السورة اللي بعدها
+let pm=null,pr="",tries=0;
+function play(id){if(mo2){pm=mo2;pr=rname}tries=0;start(id);surahs()}
+function start(id){halt();now2=id;const a=$("qa");a.src=pm.server+String(id).padStart(3,"0")+".mp3";a.play().catch(()=>{});$("qs").textContent=pr+" — سورة "+(suwar.find(s=>s.id==id)?.name||id)}
+function nextSura(){const l=pm.surah_list.split(",").map(Number);start(l.find(x=>x>now2)??l[0]);if(mo2)surahs()}
+$("qa").onended=()=>{if(pm){tries=0;nextSura()}};
+// لو النت قطع: يعيد نفس السورة 3 مرات قبل ما يقف
+$("qa").onerror=()=>{if(!pm)return;const id=now2;if(tries++<3)setTimeout(()=>{if(now2==id)start(id)},3000);else $("qs").textContent="تعذر التشغيل، تأكد من الإنترنت"};
+$("qa").onplaying=()=>tries=0;
 qq.oninput=()=>mo2?surahs():reciters();
 async function openQuran(){go("quran");reciters();try{recs=(await api("reciters")).reciters;suwar=(await api("suwar")).suwar;save("recs",recs);save("suwar",suwar);$("qs").textContent=recs.length+" قارئ";if(!mo2)reciters()}catch(e){if(!recs.length)$("qs").textContent="تحتاج إنترنت لتحميل أسماء القراء"}}
 const qb=el("button","",openQuran);qb.append(el("b","📖"),"القرآن");document.querySelector("#home .grid").prepend(qb);
@@ -385,3 +392,10 @@ const old=refreshSettings;refreshSettings=()=>{old();show(null)};
 [...$("tiles").children].find(b=>b.textContent.includes("أصوات رمضان"))?.addEventListener("click",()=>{show(ramPanel);fromHome=true});
 $("tiles").addEventListener("click",()=>fromSet=false,true);
 show(null)})();
+
+/* ===== فانوس رمضان ===== */
+(()=>{const lantern=n=>`<svg class="lantern" viewBox="0 0 48 64" aria-hidden="true"><defs><linearGradient id="lm${n}" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#9a6b14"/><stop offset=".45" stop-color="#ffe7a0"/><stop offset="1" stop-color="#a8761a"/></linearGradient><radialGradient id="lg${n}" cx=".5" cy=".55" r=".6"><stop offset="0" stop-color="#fff7cf"/><stop offset=".55" stop-color="#ffb238"/><stop offset="1" stop-color="#b4461c"/></radialGradient></defs>
+<circle cx="24" cy="5" r="3.5" fill="none" stroke="url(#lm${n})" stroke-width="2"/><path d="M23 8h2v4h-2z" fill="url(#lm${n})"/><path d="M24 10C22 17 15 18 11 22h26c-4-4-11-5-13-12z" fill="url(#lm${n})"/><path d="M9 22h30v4H9z" fill="url(#lm${n})"/>
+<path d="M12 26L8 37l6 14h20l6-14-4-11z" fill="url(#lg${n})"/><path d="M12 26L8 37l6 14h20l6-14-4-11M18 26l-2 11 3 14M30 26l2 11-3 14M8 37h32" fill="none" stroke="url(#lm${n})" stroke-width="1.8" stroke-linejoin="round"/><path d="M24 31c4 5 4 8 0 11-4-3-4-6 0-11z" fill="#fffbe6"/>
+<path d="M11 51h26v4H11z" fill="url(#lm${n})"/><path d="M15 55h18l3 5H12z" fill="url(#lm${n})"/><path d="M22 60h4l-2 4z" fill="url(#lm${n})"/></svg>`;
+document.querySelectorAll("#tiles b,#sg b").forEach((b,n)=>{if(b.textContent=="🏮")b.innerHTML=lantern(n)})})();
