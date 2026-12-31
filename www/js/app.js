@@ -262,7 +262,7 @@ const xb=el("div","");xb.className="card";$("set").append(xb);
 /* ===== مربع الأدعية المتحرك ===== */
 const tk=el("div","");tk.className="card tick";const tp=el("p","");tk.append(tp);document.querySelector("#home .grid").before(tk);
 const DU=[...A["أدعية القرآن"],...A["أدعية نبوية"]].map(x=>x[0]);let di=Math.random()*99|0;
-const nextDua=()=>{const SD=DU.filter(x=>x.length<80);tp.textContent="❁\u00a0"+SD[di++%SD.length]+"\u00a0❁";tp.style.animation="none";void tp.offsetWidth;tp.style.animation=""};tk.onclick=nextDua;nextDua();setInterval(nextDua,9000);
+const nextDua=()=>{const SD=DU.filter(x=>x.length<80);tp.textContent=SD[di++%SD.length];tp.style.animation="none";void tp.offsetWidth;tp.style.animation=""};tk.onclick=nextDua;nextDua();setInterval(nextDua,9000);
 
 /* ===== التسابيح والأدعية الصوتية ===== */
 const au=document.createElement("section");au.id="aud";au.innerHTML='<h1 id="aut"></h1><p class="mut">▶ للاستماع. 📎 لإضافة ملف صوتي.</p><div id="aul"></div>';$("home").after(au);
