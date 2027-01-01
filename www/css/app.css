@@ -113,5 +113,6 @@ body{padding-top:calc(18px + env(safe-area-inset-top))}
 .mushaf{padding:4px 2px;line-height:2.15;text-align:justify;text-align-last:center;word-spacing:-1px}
 .mushaf *{font-family:"AmiriQuran",serif}.mushaf h2{text-align:center;color:var(--brand);font-size:1.15rem}.basmala{text-align:center;margin-bottom:4px}
 .mushaf{border-radius:12px;padding:8px 10px;line-height:2.1}
-.mushaf[data-bg=p]{background:#f5ecd5;color:#2b2012}.mushaf[data-bg=g]{background:#dcebd9;color:#14261a}.mushaf[data-bg=d]{background:transparent;color:var(--ink)}
-.mushaf[data-bg=p] h2{color:#7a5310}.mushaf[data-bg=g] h2{color:#1d5c38}
+.mushaf[data-bg=p]{background:#e4dac0;color:#352c1e}.mushaf[data-bg=g]{background:#dcebd9;color:#14261a}.mushaf[data-bg=d]{background:transparent;color:var(--ink)}
+.mushaf[data-bg=p] h2{color:#6e5320}.mushaf[data-bg=g] h2{color:#1d5c38}
+.mushaf{touch-action:pan-y}.phead{display:flex;justify-content:space-between;gap:8px;font-size:.75rem;opacity:.75;border-bottom:1px solid currentColor;padding-bottom:4px;margin-bottom:6px}.pnum{text-align:center;text-align-last:center;border-top:1px solid #8884;margin-top:8px;font-size:.9rem}#quran .qbar button:disabled{opacity:.35}#quran .qbar{scroll-margin-top:24px}#quran>div{scroll-margin-top:24px}

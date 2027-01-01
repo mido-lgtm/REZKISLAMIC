@@ -240,20 +240,38 @@ const num=n=>n.toLocaleString("ar-EG",{useGrouping:false});
 const bare=t=>norm(t.normalize("NFC")).replace(/[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED]/g,"").replace(/ٱ/g,"ا");
 function qmode(m){save("qmode",m);qaud.hidden=m!="a";qread.hidden=m!="r";[...qtabs.children].forEach(b=>b.classList.toggle("on",b.dataset.m==m));if(m=="r")loadMushaf()}
 [["a","🎧","صوتي"],["r","📖","قراءة"]].forEach(([m,i,t])=>{const b=el("button","",()=>qmode(m));b.dataset.m=m;b.append(el("b",i),t);qtabs.append(b)});
-function loadMushaf(){if(window.MUSHAF)return rv.childNodes.length?null:index();rl.textContent="جاري فتح المصحف…";const s=document.createElement("script");s.src="js/mushaf.js";s.onload=index;s.onerror=()=>{s.remove();rl.textContent="تعذر فتح المصحف، اضغط قراءة مرة تانية"};document.head.append(s)}
-function index(){if(!window.MUSHAF)return;rv.textContent="";rq.hidden=false;rl.textContent="";const t=bare(rq.value.trim()),last=load("qlast",0);
-if(last&&!t)rl.append(item("↩ تابع القراءة: سورة "+MUSHAF[last-1][0],true,()=>read(last)));
-MUSHAF.forEach(([n,v],i)=>{if(!t||bare(n).includes(t)||String(i+1)==t)rl.append(item((i+1)+". سورة "+n+" — "+v.length+" آية",false,()=>read(i+1)))})}
-function read(id){const [name,v]=MUSHAF[id-1];save("qlast",id);rl.textContent="";rv.textContent="";rq.hidden=true;
-const size=d=>{const s=Math.min(2,Math.max(.9,load("qsize3",1.12)+d));save("qsize3",s);page.style.fontSize=s+"rem"};
-const bar=()=>{const n=el("div","");n.className="qbar";if(id>1)n.append(el("button","السابقة",()=>read(id-1)));n.append(el("button","الفهرس",()=>{rq.value="";index();scrollTo(0,0)}));if(id<114)n.append(el("button","التالية",()=>read(id+1)));return n};
-const tools=el("div","");tools.className="qbar";tools.append(el("button","أ−",()=>size(-.1)),el("button","أ+",()=>size(.1)));
-const page=el("div","");page.className="mushaf";page.append(el("h2","سورة "+name));
-const bgs=[["p","ورقي"],["g","أخضر هادي"],["d","داكن"]],paint=()=>{const k=load("qbg","p"),i=Math.max(0,bgs.findIndex(x=>x[0]==k));page.dataset.bg=bgs[i][0];bgb.textContent="🎨 "+bgs[i][1];return i};
-const bgb=el("button","",()=>{save("qbg",bgs[(paint()+1)%3][0]);paint()});tools.append(bgb);paint();
-if(id!=1&&id!=9){const b=el("p",MUSHAF[0][1][0]);b.className="basmala";page.append(b)}
-const p=el("p","");v.forEach((t,i)=>p.append(t+"\u00a0\u06dd"+num(i+1)+" "));page.append(p);
-rv.append(bar(),tools,page,bar());size(0);scrollTo(0,0)}
+function loadMushaf(){if(window.MUSHAF&&window.PAGES)return rv.childNodes.length?null:index();rl.textContent="جاري فتح المصحف…";
+const add=(name,src)=>window[name]?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement("script");s.src=src;s.onload=ok;s.onerror=()=>{s.remove();no()};document.head.append(s)});
+Promise.all([add("MUSHAF","js/mushaf.js"),add("PAGES","js/pages.js")]).then(index,()=>rl.textContent="تعذر فتح المصحف، اضغط قراءة مرة تانية")}
+// رقم الصفحة التي تبدأ فيها السورة (أو تحتوي أول آية منها)
+const pageOf=(s,a=1)=>{let p=0;while(p<PAGES.length-1&&(PAGES[p+1][0]<s||(PAGES[p+1][0]==s&&PAGES[p+1][1]<=a)))p++;return p+1};
+const lastPage=()=>load("qpage",0)||(load("qlast",0)?pageOf(load("qlast",0)):0);
+const gp=document.createElement("input");gp.type="number";gp.inputMode="numeric";gp.min=1;gp.max=604;gp.placeholder="اذهب إلى صفحة (1 - 604)";
+gp.onchange=()=>{const n=Math.round(+gp.value);if(n>=1&&n<=604)readPage(n);gp.value=""};rq.before(gp);
+function index(){if(!window.MUSHAF||!window.PAGES)return;rv.textContent="";rq.hidden=gp.hidden=false;rl.textContent="";const t=bare(rq.value.trim()),last=lastPage();
+if(last&&!t)rl.append(item("↩ تابع القراءة: صفحة "+num(last),true,()=>readPage(last)));
+MUSHAF.forEach(([n,v],i)=>{if(!t||bare(n).includes(t)||String(i+1)==t)rl.append(item((i+1)+". سورة "+n+" — صفحة "+num(pageOf(i+1)),false,()=>readPage(pageOf(i+1))))})}
+const qbgs=[["p","ورقي"],["g","أخضر هادي"],["d","داكن"]];
+function readPage(n){n=Math.min(604,Math.max(1,n));save("qpage",n);rl.textContent="";rv.textContent="";rq.hidden=gp.hidden=true;
+const [s0,a0]=PAGES[n-1],[s1,a1]=PAGES[n]||[115,1];
+const page=el("div","");page.className="mushaf";
+const head=el("div","");head.className="phead";const names=[],body=el("div","");
+for(let s=s0;s<=Math.min(s1,114);s++){const [name,v]=MUSHAF[s-1],from=s==s0?a0:1,to=s==s1?a1-1:v.length;if(to<from)continue;names.push(name);
+if(from==1){body.append(el("h2","سورة "+name));if(s!=1&&s!=9){const b=el("p",MUSHAF[0][1][0]);b.className="basmala";body.append(b)}}
+const p=el("p","");for(let a=from;a<=to;a++)p.append(v[a-1]+"\u00a0\u06dd"+num(a)+" ");body.append(p)}
+head.append(el("span",names.join("، ")),el("span","الجزء "+num(JUZ.filter(([s,a])=>s<s0||(s==s0&&a<=a0)).length)));
+const foot=el("div",num(n));foot.className="pnum";page.append(head,body,foot);
+const size=d=>{const z=Math.min(2,Math.max(.9,load("qsize3",1.12)+d));save("qsize3",z);page.style.fontSize=z+"rem"};
+const go2=m=>{readPage(m);rv.scrollIntoView()};
+const bar=()=>{const r=el("div","");r.className="qbar";const pv=el("button","السابقة",()=>go2(n-1)),nx=el("button","التالية",()=>go2(n+1));pv.disabled=n==1;nx.disabled=n==604;r.append(pv,el("button","الفهرس",()=>{rq.value="";index();scrollTo(0,0)}),nx);return r};
+const tools=el("div","");tools.className="qbar";
+const paint=()=>{const k=load("qbg","p"),i=Math.max(0,qbgs.findIndex(x=>x[0]==k));page.dataset.bg=qbgs[i][0];bgb.textContent="🎨 "+qbgs[i][1];return i};
+const bgb=el("button","",()=>{save("qbg",qbgs[(paint()+1)%3][0]);paint()});
+tools.append(el("button","أ−",()=>size(-.1)),el("button","أ+",()=>size(.1)),bgb);paint();
+// السحب مثل المصحف الورقي: لليمين = الصفحة التالية، لليسار = السابقة
+let x=0,y=0;page.addEventListener("touchstart",e=>{x=e.touches[0].clientX;y=e.touches[0].clientY},{passive:true});
+page.addEventListener("touchend",e=>{const dx=e.changedTouches[0].clientX-x,dy=e.changedTouches[0].clientY-y;if(Math.abs(dx)>60&&Math.abs(dx)>2*Math.abs(dy)){const m=n+(dx>0?1:-1);if(m>=1&&m<=604)go2(m)}});
+rv.append(bar(),tools,page,bar());size(0)}
 rq.oninput=index;
 qmode(load("qmode","a"));
 
