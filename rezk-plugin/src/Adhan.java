@@ -74,16 +74,18 @@ public class Adhan extends CordovaPlugin {
   }
 
   public static class Play extends Service {
+    static boolean running;
     MediaPlayer mp;
     android.speech.tts.TextToSpeech tts;
     final Handler h = new Handler(Looper.getMainLooper());
     final Runnable end = () -> { quiet(); stopForeground(STOP_FOREGROUND_DETACH); stopSelf(); };
     @Override public IBinder onBind(Intent i) { return null; }
     void quiet() { h.removeCallbacksAndMessages(null); if (mp != null) { mp.release(); mp = null; } if (tts != null) { tts.shutdown(); tts = null; } }
-    @Override public void onDestroy() { quiet(); }
+    @Override public void onDestroy() { quiet(); running = false; if (Screen.current != null) Screen.current.close(); }
     @Override public int onStartCommand(Intent i, int flags, int id) {
       if (i == null || i.getStringExtra("j") == null) { quiet(); stopForeground(true); stopSelf(); return START_NOT_STICKY; }
       quiet();
+      running = true;
       try {
         JSONObject o = new JSONObject(i.getStringExtra("j"));
         // أثناء المكالمة: إشعار صامت فقط
@@ -119,7 +121,7 @@ public class Adhan extends CordovaPlugin {
           return START_NOT_STICKY;
         }
         String s = o.optString("sound");
-        if (s.equals("-")) { h.postDelayed(end, 1000); return START_NOT_STICKY; }
+        if (s.equals("-")) { h.postDelayed(end, o.optBoolean("quiet") ? 1000 : 60000); return START_NOT_STICKY; }
         mp = new MediaPlayer();
         mp.setAudioAttributes(new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ALARM).build());
         mp.setWakeMode(this, PowerManager.PARTIAL_WAKE_LOCK);
@@ -157,6 +159,17 @@ public class Adhan extends CordovaPlugin {
   }
 
   public static class Screen extends Activity {
+    static Screen current;
+    final Handler t = new Handler(Looper.getMainLooper());
+    final Runnable auto = () -> close();
+    // يقفل الشاشة ويسيب الموبايل يطفيها عادي
+    void close() {
+      t.removeCallbacksAndMessages(null);
+      getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON | WindowManager.LayoutParams.FLAG_TURN_SCREEN_ON);
+      if (current == this) current = null;
+      finishAndRemoveTask();
+    }
+    @Override protected void onDestroy() { t.removeCallbacksAndMessages(null); if (current == this) current = null; super.onDestroy(); }
     @Override protected void onCreate(Bundle s) { super.onCreate(s); draw(getIntent()); }
     @Override protected void onNewIntent(Intent i) { super.onNewIntent(i); draw(i); }
     void draw(Intent i) {
@@ -180,6 +193,10 @@ public class Adhan extends CordovaPlugin {
       b.setOnClickListener(x -> { stopService(new Intent(this, Play.class)); finish(); });
       l.addView(b);
       setContentView(l);
+      current = this;
+      // احتياطي: لو الصوت خلص قبل ما الشاشة تفتح (أو فتحت من الإشعار) تقفل بعد 30 ثانية
+      t.removeCallbacks(auto);
+      t.postDelayed(auto, Play.running ? 25 * 60000L : 30000L);
     }
   }
 }

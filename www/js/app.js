@@ -58,10 +58,12 @@ try{const f=await get(k);if(my!=token)return;const a=audio=new Audio(URL.createO
 const preFile=(n,v)=>v=="a"||v=="b"?`audio/pre${P.indexOf(n)}${v}.mp3`:v;
 const IQ=[["audio/iq_qad.mp3","قد قامت الصلاة (تسجيلك)"],["audio/iq_hayya.mp3","حي على الصلاة، حي على الفلاح (تسجيلك)"],...[["makkah","الحرم المكي"],["dosari","الدوسري"],["qatami","القطامي"],["hashem","هاشم"],["jihad","جهاد"]].map(([f,n])=>[`audio/iq_${f}.mp3`,"قد قامت الصلاة: "+n])];
 const adhanSound=n=>{const c=cfg(n);if(c.mode!="note")sound(c.mz||sel,c.vol,c.mode=="short").then(()=>{if(+c.dua&&audio)audio.onended=()=>sound(DUAS[c.dua],c.vol)})};
-function show(title,text){$("adhan").style.display="flex";$("at").textContent=title;$("ad").textContent=text;$("as").textContent="";clearInterval(timer)}
+function show(title,text){$("adhan").style.display="flex";$("at").textContent=title;$("ad").textContent=text;$("as").textContent="";clearInterval(timer);autoClose()}
+// تقفل لوحدها بعد 15 ثانية من انتهاء الصوت (وبعد وقت الصمت لو مفعّل)
+let autoT=0;function autoClose(){clearInterval(autoT);let idle=0;autoT=setInterval(()=>{const busy=(audio&&!audio.paused&&!audio.ended)||$("as").textContent.startsWith("وقت الصمت");idle=busy?0:idle+1;if(idle>=15)$("stop").onclick()},1000)}
 function fire(n,type){$("qa").pause();paintBg(load("bg",0));const c=cfg(n);if(type=="pre"){show("اقتربت صلاة "+n,"");sound(preFile(n,c.pres),c.vol)}else if(type=="iq"){show("إقامة صلاة "+n,"");sound(c.iqs,c.vol)}else{show("أذان "+n,"");adhanSound(n);
 if(c.sil){const end=Date.now()+c.sil*6e4;timer=setInterval(()=>{const s=Math.max(0,Math.ceil((end-Date.now())/1000));$("as").textContent=s?`وقت الصمت ${Math.floor(s/60)}:${String(s%60).padStart(2,"0")}`:"انتهى وقت الصمت"},1000)}}}
-$("stop").onclick=()=>{halt();clearInterval(timer);$("adhan").style.display="none"};
+$("stop").onclick=()=>{halt();clearInterval(timer);clearInterval(autoT);$("adhan").style.display="none"};
 
 /* ===== إعدادات الصلاة واختيار الأصوات ===== */
 const opts=(i,list)=>{$(i).innerHTML="";list.forEach(([v,t])=>$(i).add(new Option(t,v)))};
