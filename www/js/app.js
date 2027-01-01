@@ -245,9 +245,9 @@ function index(){if(!window.MUSHAF)return;rv.textContent="";rq.hidden=false;rl.t
 if(last&&!t)rl.append(item("↩ تابع القراءة: سورة "+MUSHAF[last-1][0],true,()=>read(last)));
 MUSHAF.forEach(([n,v],i)=>{if(!t||bare(n).includes(t)||String(i+1)==t)rl.append(item((i+1)+". سورة "+n+" — "+v.length+" آية",false,()=>read(i+1)))})}
 function read(id){const [name,v]=MUSHAF[id-1];save("qlast",id);rl.textContent="";rv.textContent="";rq.hidden=true;
-const size=d=>{const s=Math.min(2.6,Math.max(1.1,load("qsize",1.6)+d));save("qsize",s);page.style.fontSize=s+"rem"};
+const size=d=>{const s=Math.min(2,Math.max(1,load("qsize2",1.3)+d));save("qsize2",s);page.style.fontSize=s+"rem"};
 const bar=()=>{const n=el("div","");n.className="qbar";if(id>1)n.append(el("button","السابقة",()=>read(id-1)));n.append(el("button","الفهرس",()=>{rq.value="";index();scrollTo(0,0)}));if(id<114)n.append(el("button","التالية",()=>read(id+1)));return n};
-const tools=el("div","");tools.className="qbar";tools.append(el("button","أ−",()=>size(-.2)),el("button","أ+",()=>size(.2)));
+const tools=el("div","");tools.className="qbar";tools.append(el("button","أ−",()=>size(-.1)),el("button","أ+",()=>size(.1)));
 const page=el("div","");page.className="mushaf";page.append(el("h2","سورة "+name));
 if(id!=1&&id!=9){const b=el("p",MUSHAF[0][1][0]);b.className="basmala";page.append(b)}
 const p=el("p","");v.forEach((t,i)=>p.append(t+"\u00a0\u06dd"+num(i+1)+" "));page.append(p);
