@@ -112,3 +112,6 @@ body{padding-top:calc(18px + env(safe-area-inset-top))}
 .qtabs,.qbar{display:flex;gap:8px;margin:8px 0}.qtabs button,.qbar button{flex:1}.qtabs b{display:block;font-size:1.6rem}
 .mushaf{padding:4px 2px;line-height:2.15;text-align:justify;text-align-last:center;word-spacing:-1px}
 .mushaf *{font-family:"AmiriQuran",serif}.mushaf h2{text-align:center;color:var(--brand);font-size:1.15rem}.basmala{text-align:center;margin-bottom:4px}
+.mushaf{border-radius:12px;padding:8px 10px;line-height:2.1}
+.mushaf[data-bg=p]{background:#f5ecd5;color:#2b2012}.mushaf[data-bg=g]{background:#dcebd9;color:#14261a}.mushaf[data-bg=d]{background:transparent;color:var(--ink)}
+.mushaf[data-bg=p] h2{color:#7a5310}.mushaf[data-bg=g] h2{color:#1d5c38}
