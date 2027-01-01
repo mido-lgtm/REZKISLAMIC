@@ -232,6 +232,29 @@ qq.oninput=()=>mo2?surahs():reciters();
 async function openQuran(){go("quran");reciters();try{recs=(await api("reciters")).reciters;suwar=(await api("suwar")).suwar;save("recs",recs);save("suwar",suwar);$("qs").textContent=recs.length+" قارئ";if(!mo2)reciters()}catch(e){if(!recs.length)$("qs").textContent="تحتاج إنترنت لتحميل أسماء القراء"}}
 const qb=el("button","",openQuran);qb.append(el("b","📖"),"القرآن");document.querySelector("#home .grid").prepend(qb);
 
+/* ===== المصحف: صوتي / قراءة ===== */
+const qaud=el("div",""),qread=el("div",""),qtabs=el("div","");qtabs.className="qtabs";
+qaud.append($("qs"),$("qa"),qq,ql);q.append(qtabs,qaud,qread);
+const [rq,rl]=searchBox("ابحث عن اسم السورة أو رقمها"),rv=el("div","");qread.append(rq,rl,rv);
+const num=n=>n.toLocaleString("ar-EG",{useGrouping:false});
+const bare=t=>norm(t.normalize("NFC")).replace(/[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED]/g,"").replace(/ٱ/g,"ا");
+function qmode(m){save("qmode",m);qaud.hidden=m!="a";qread.hidden=m!="r";[...qtabs.children].forEach(b=>b.classList.toggle("on",b.dataset.m==m));if(m=="r")loadMushaf()}
+[["a","🎧","صوتي"],["r","📖","قراءة"]].forEach(([m,i,t])=>{const b=el("button","",()=>qmode(m));b.dataset.m=m;b.append(el("b",i),t);qtabs.append(b)});
+function loadMushaf(){if(window.MUSHAF)return rv.childNodes.length?null:index();rl.textContent="جاري فتح المصحف…";const s=document.createElement("script");s.src="js/mushaf.js";s.onload=index;s.onerror=()=>{s.remove();rl.textContent="تعذر فتح المصحف، اضغط قراءة مرة تانية"};document.head.append(s)}
+function index(){if(!window.MUSHAF)return;rv.textContent="";rq.hidden=false;rl.textContent="";const t=bare(rq.value.trim()),last=load("qlast",0);
+if(last&&!t)rl.append(item("↩ تابع القراءة: سورة "+MUSHAF[last-1][0],true,()=>read(last)));
+MUSHAF.forEach(([n,v],i)=>{if(!t||bare(n).includes(t)||String(i+1)==t)rl.append(item((i+1)+". سورة "+n+" — "+v.length+" آية",false,()=>read(i+1)))})}
+function read(id){const [name,v]=MUSHAF[id-1];save("qlast",id);rl.textContent="";rv.textContent="";rq.hidden=true;
+const size=d=>{const s=Math.min(2.6,Math.max(1.1,load("qsize",1.6)+d));save("qsize",s);page.style.fontSize=s+"rem"};
+const bar=()=>{const n=el("div","");n.className="qbar";if(id>1)n.append(el("button","السابقة",()=>read(id-1)));n.append(el("button","الفهرس",()=>{rq.value="";index();scrollTo(0,0)}));if(id<114)n.append(el("button","التالية",()=>read(id+1)));return n};
+const tools=el("div","");tools.className="qbar";tools.append(el("button","أ−",()=>size(-.2)),el("button","أ+",()=>size(.2)));
+const page=el("div","");page.className="mushaf";page.append(el("h2","سورة "+name));
+if(id!=1&&id!=9){const b=el("p",MUSHAF[0][1][0]);b.className="basmala";page.append(b)}
+const p=el("p","");v.forEach((t,i)=>p.append(t+"\u00a0\u06dd"+num(i+1)+" "));page.append(p);
+rv.append(bar(),tools,page,bar());size(0);scrollTo(0,0)}
+rq.oninput=index;
+qmode(load("qmode","a"));
+
 /* ===== الطقس ===== */
 const wx=el("div",""),say=el("button","🔊");say.id="say";say.setAttribute("aria-label","قراءة الطقس");wx.id="wx";$("hero").append(wx,say);
 const sky=c=>c==0?"صافٍ":c<4?"غائم جزئياً":c<50?"شبورة":c<70?"ممطر":c<80?"ثلوج":c<95?"أمطار متفرقة":"عواصف رعدية";

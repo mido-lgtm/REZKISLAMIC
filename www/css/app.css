@@ -106,3 +106,9 @@ body{padding-top:calc(18px + env(safe-area-inset-top))}
 #home header #me{margin-inline-end:18px;width:44px;height:44px}
 #home header #me{position:relative;left:12px;top:5px;width:42px;height:42px}
 #home header #me{left:8px;top:3px;width:40px;height:40px}#home header>img:first-child{width:36px;height:36px}#home header .mut{font-size:.6rem}#home header h1{font-size:1.15rem}
+
+/* المصحف */
+@font-face{font-family:"AmiriQuran";src:url(AmiriQuran.ttf);font-display:swap}
+.qtabs,.qbar{display:flex;gap:8px;margin:8px 0}.qtabs button,.qbar button{flex:1}.qtabs b{display:block;font-size:1.6rem}
+.mushaf{border:2px solid var(--hot);border-radius:18px;padding:12px;line-height:2.5;text-align:justify;text-align-last:center}
+.mushaf *{font-family:"AmiriQuran",serif}.mushaf h2{text-align:center;color:var(--brand);font-size:1.3rem}.basmala{text-align:center}
