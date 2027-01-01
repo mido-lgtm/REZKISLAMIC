@@ -188,10 +188,8 @@ public class Adhan extends CordovaPlugin {
         v.setText(t); v.setTextColor(Color.WHITE); v.setGravity(Gravity.CENTER); v.setTextSize(t.length() > 40 ? 20 : 34); v.setPadding(0, 24, 0, 24);
         l.addView(v);
       }
-      Button b = new Button(this);
-      b.setText("إيقاف وإغلاق");
-      b.setOnClickListener(x -> { stopService(new Intent(this, Play.class)); finish(); });
-      l.addView(b);
+      // من غير زرار: بتقفل لوحدها، ولمس الشاشة بيوقفها بدري
+      l.setOnClickListener(x -> { stopService(new Intent(this, Play.class)); close(); });
       setContentView(l);
       current = this;
       // احتياطي: لو الصوت خلص قبل ما الشاشة تفتح (أو فتحت من الإشعار) تقفل بعد 30 ثانية
